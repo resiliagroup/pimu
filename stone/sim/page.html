@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pimuko taşı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500&display=swap">
+<style>
+  :root { --paper:#f3efe6; --ink:#1a1714; --moss:#2f6a4a; --clay:#a9542a; --muted:#6f675e; --stone:#e7dfd2; --line:#d4cabd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 Outfit, system-ui, sans-serif; }
+  h1, h2 { font-family: Fraunces, Palatino, serif; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); } h2 { font-size: 1.35rem; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+  .wrap { width: min(1040px, 100% - 2rem); margin: auto; padding: 1.5rem 0 3rem; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  header b { font: 600 1.25rem Fraunces, serif; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+  .lang button { border: 0; background: none; border-radius: 99px; min-width: 44px; min-height: 38px; }
+  .lang [aria-pressed=true] { background: var(--ink); color: var(--paper); }
+  .lead { color: var(--muted); max-width: 34rem; margin: .75rem 0 2rem; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .left { position: sticky; top: 1.5rem; }
+  .device { position: relative; width: min(360px, 100%); margin: 0 auto; }
+  .shell { aspect-ratio: 1; border-radius: 50%; padding: 12.5%; touch-action: none; cursor: grab;
+    background: radial-gradient(circle at 34% 26%, #bdb8b0, #98938b 58%, #827d76); box-shadow: 0 24px 40px rgb(26 23 20 / .2), inset 0 -8px 18px rgb(26 23 20 / .22); }
+  .glass { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #0c0a09; box-shadow: 0 0 0 5px #4b4742; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .crown { position: absolute; right: -14px; top: 50%; translate: 0 -50%; width: 26px; height: 64px; border: 0; border-radius: 6px 10px 10px 6px;
+    background: repeating-linear-gradient(0deg, #6f6a63 0 3px, #8e8981 3px 6px); touch-action: none; }
+  .crown:active { right: -9px; }
+  .row { display: flex; gap: .5rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+  .pill { min-height: 44px; padding: 0 1.1rem; border-radius: 99px; border: 1px solid var(--line); background: none; }
+  .pill:hover { border-color: var(--moss); }
+  .hint { color: var(--muted); font-size: .875rem; text-align: center; max-width: 24rem; margin: 1rem auto 0; }
+  section + section { margin-top: 2rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .8rem; }
+  .card { text-align: left; border: 1px solid var(--line); border-radius: 16px; background: none; padding: .75rem .9rem; min-height: 72px; }
+  .card small { display: block; color: var(--clay); }
+  .card:hover:enabled { border-color: var(--moss); }
+  .card:disabled { opacity: .62; }
+  .card[aria-pressed=true] { background: var(--moss); border-color: var(--moss); color: var(--paper); }
+  .card[aria-pressed=true] small { color: inherit; }
+  .count { font: 600 2.2rem Fraunces, serif; } .count + span { color: var(--muted); }
+  .ways { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+  code { display: block; background: var(--stone); border-radius: 12px; padding: .7rem .9rem; font-size: .8rem; overflow-wrap: anywhere; margin-top: .8rem; }
+  .status { min-height: 1.5rem; color: var(--moss); font-size: .9rem; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; gap: 2rem; } .left { position: static; } .device { width: min(280px, 82%); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><b>Pimuko.</b><div class="lang"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></header>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <main>
+    <div class="left">
+      <div class="device">
+        <div class="shell" id="shell"><div class="glass"><canvas id="screen" width="240" height="240" role="img"></canvas></div></div>
+        <button class="crown" id="crown"></button>
+      </div>
+      <div class="row"><button class="pill" id="back"></button><button class="pill" id="push"></button><button class="pill" id="next"></button></div>
+      <p class="hint" data-t="hint"></p>
+    </div>
+    <div>
+      <section><h2 data-t="today"></h2><p style="margin:.3rem 0 0"><span class="count" id="warmth"></span> <span data-t="warmth"></span></p><div class="grid" id="habits"></div></section>
+      <section><h2 data-t="wardrobe"></h2><div class="grid" id="looks"></div></section>
+      <section><h2 data-t="jump"></h2><div class="ways" id="stages"></div><div class="ways"><button class="pill" id="tomorrow"></button></div></section>
+      <section><h2 data-t="wire"></h2><code id="wire"></code><p class="status" id="status" role="status"></p></section>
+    </div>
+  </main>
+</div>
+<script>
+const WASM = "__WASM__";
+const SITE = __SITE__;
+const T = {
+  tr: { title: "Taş, donanımsız.", lead: "Ekrandaki görüntüyü taşın kendi yazılımı çiziyor; bu sayfa yalnızca düğmeleri veriyor. Buradaki alıştırma denemedir, sayfayı kapatınca silinir.",
+    hint: "Çarkı çevir: Pimu, Bugün, Isı. Pimu’ya bas, seni selamlar. 4 saniye basılı tut, taş her şeyi unutur. Dokunmazsan 32 saniyede uyur.",
+    wardrobe: "Gardırop", jump: "Aşamalar", wire: "Taşa giden mesaj", back: "Geri çevir", push: "Bas", next: "İleri çevir", tomorrow: "Yarına geç",
+    sent: "Taş mesajı aldı.", forgot: "Taş unuttu. Alıştırman sayfada duruyor; yeni bir eylem yazınca geri gelir.", done: "Bugün yazıldı", needs: "Gerekli", crown: "Çark", screen: "Taşın yuvarlak ekranı" },
+  en: { title: "The stone, without the hardware.", lead: "The stone’s own firmware draws this screen; the page only supplies the buttons. The practice here is a trial and is gone when you close the page.",
+    hint: "Turn the crown: Pimu, Today, Warmth. Push on Pimu and it greets you. Hold for 4 seconds and the stone forgets everything. Left alone, it sleeps after 32 seconds.",
+    wardrobe: "Wardrobe", jump: "Stages", wire: "The message sent to the stone", back: "Turn back", push: "Push", next: "Turn on", tomorrow: "Skip to tomorrow",
+    sent: "The stone has it.", forgot: "The stone forgot. Your practice is still on this page and returns with the next action.", done: "Logged today", needs: "Needs", crown: "Crown", screen: "The stone’s round screen" } };
+const $ = (id) => document.getElementById(id), now = () => performance.now();
+const p = { lang: "tr", warmth: 100, look: "collar", done: ["jar"] };
+
+WebAssembly.instantiate(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0)), {}).then(({ instance }) => {
+  const fw = instance.exports;
+  fw._initialize?.();
+  fw.begin(now());
+
+  function send() {
+    const d = new Date(), text = `v1;lang=${p.lang};warmth=${p.warmth};look=${p.look};done=${p.done.join(",")};min=${d.getHours() * 60 + d.getMinutes()}`;
+    const bytes = new TextEncoder().encode(text);
+    new Uint8Array(fw.memory.buffer, fw.message_at(), 256).set(bytes);
+    const ok = fw.send(bytes.length, now());
+    $("wire").textContent = text;
+    $("status").textContent = ok ? T[p.lang].sent : "?";
+  }
+  function button(cls, html, on, pressed, disabled) {
+    const b = document.createElement("button");
+    b.className = cls; b.innerHTML = html; b.disabled = !!disabled; b.onclick = on;
+    if (pressed !== undefined) b.setAttribute("aria-pressed", pressed);
+    return b;
+  }
+  function show() {
+    const t = T[p.lang], s = SITE[p.lang];
+    document.documentElement.lang = p.lang;
+    document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t[e.dataset.t] ?? s[e.dataset.t]));
+    document.querySelectorAll("[data-lang]").forEach((e) => e.setAttribute("aria-pressed", e.dataset.lang === p.lang));
+    for (const id of ["back", "push", "next", "tomorrow"]) $(id).textContent = t[id];
+    $("crown").setAttribute("aria-label", t.crown); $("screen").setAttribute("aria-label", t.screen);
+    $("warmth").textContent = p.warmth;
+    $("habits").replaceChildren(...SITE.habits.map(([id, points]) => {
+      const did = p.done.includes(id);
+      return button("card", `<small>${did ? t.done : "+" + points}</small>${s.habits[id]}`, () => change(() => { p.done.push(id); p.warmth += points; }), undefined, did);
+    }));
+    $("looks").replaceChildren(...SITE.looks.map(([id, cost]) =>
+      button("card", `<small>${p.warmth < cost ? t.needs + " " + cost : "\u00a0"}</small>${s.looks[id]}`, () => change(() => (p.look = id)), p.look === id, p.warmth < cost)));
+    $("stages").replaceChildren(...SITE.stages.map(([id, min]) => button("pill", `${s.stages[id]} · ${min}`, () => change(() => {
+      p.warmth = min;
+      if (SITE.looks.find(([l]) => l === p.look)[1] > min) p.look = "plain";
+    }))));
+  }
+  function change(how) { how(); send(); show(); }
+
+  document.querySelectorAll("[data-lang]").forEach((e) => (e.onclick = () => change(() => (p.lang = e.dataset.lang))));
+  $("tomorrow").onclick = () => change(() => (p.done = []));
+  $("back").onclick = () => fw.turn(-1, now());
+  $("next").onclick = () => fw.turn(1, now());
+  for (const b of [$("push"), $("crown")]) {
+    let down = false;
+    const set = (v) => { if (v !== down) fw.press((down = v) ? 1 : 0, now()); };
+    b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); set(true); });
+    for (const n of ["pointerup", "pointercancel", "blur"]) b.addEventListener(n, () => set(false));
+    b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(true); } });
+    b.addEventListener("keyup", () => set(false));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  let rolled = 0;
+  document.querySelector(".device").addEventListener("wheel", (e) => {
+    e.preventDefault();
+    rolled += e.deltaY;
+    if (Math.abs(rolled) >= 60) { fw.turn(Math.sign(rolled), now()); rolled = 0; }
+  }, { passive: false });
+  let dragX = null;
+  $("shell").addEventListener("pointerdown", (e) => { dragX = e.clientX; $("shell").setPointerCapture(e.pointerId); });
+  $("shell").addEventListener("pointermove", (e) => {
+    if (dragX === null || Math.abs(e.clientX - dragX) < 50) return;
+    fw.turn(e.clientX < dragX ? 1 : -1, now());
+    dragX = e.clientX;
+  });
+  for (const n of ["pointerup", "pointercancel"]) $("shell").addEventListener(n, () => (dragX = null));
+
+  const g = $("screen").getContext("2d");
+  let last = 0;
+  (function loop(t) {
+    requestAnimationFrame(loop);
+    if (t - last < 38) return;   // the stone draws 25 frames a second
+    last = t;
+    const at = fw.frame(now());
+    g.putImageData(new ImageData(new Uint8ClampedArray(fw.memory.buffer, at, 240 * 240 * 4), 240, 240), 0, 0);
+    if (fw.take_forget()) $("status").textContent = T[p.lang].forgot;
+  })(0);
+  send(); show();
+});
+</script>
+</body>
+</html>
