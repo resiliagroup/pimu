@@ -1,101 +1,468 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteFrame, useCopy } from "@/components/site/frame";
-import { Ritual } from "@/components/site/ritual";
-import { Kicker } from "@/components/site/prose";
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
+import {
+  ACTIONS,
+  OUTFITS,
+  STAGES,
+  loadPimu,
+  stageFor,
+  todayKey,
+  usePimu,
+  type ActionId,
+} from "@/lib/pimu-store";
 
 export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const pebbleCount = (count: number) => `${count} ${count === 1 ? "pebble" : "pebbles"}`;
+
 function Home() {
-  const t = useCopy();
-  const h = t.home;
+  useEffect(loadPimu, []);
   return (
-    <SiteFrame title={h.title}>
-      <section className="wrap grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+    <>
+      <a className="skip" href="#feed">
+        Skip to feeding
+      </a>
+      <header className="top">
+        <div className="nav">
+          <a className="mark" href="/">
+            <img src="/pimu/icon.svg" alt="" width={52} height={52} />
+            Pimu
+          </a>
+          <nav aria-label="Sections">
+            <a href="#feed">Feed</a>
+            <a href="#wear">Wear</a>
+            <a href="#stickers">Stickers</a>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <Hero />
+        <Feed />
+        <Days />
+        <Wardrobe />
+        <Thoughts />
+        <Stickers />
+        <Token />
+      </main>
+    </>
+  );
+}
+
+const POKES: { say: string; mood: Mood }[] = [
+  { say: "mmf.", mood: "flat" },
+  { say: "mmf?", mood: "smug" },
+  { say: "MMF!", mood: "panic" },
+  { say: "mmfine.", mood: "smug" },
+  { say: "mmf mmf.", mood: "joy" },
+];
+
+function Hero() {
+  const [ref, look] = useLook<HTMLButtonElement>();
+  const [pokes, setPokes] = useState(0);
+  const poke = POKES[pokes % POKES.length];
+  return (
+    <section className="hero">
+      <div className="in">
         <div>
-          <Kicker>{h.kicker}</Kicker>
-          <h1 className="mt-3 text-5xl md:text-6xl">{h.h1}</h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">{h.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/reserve"
-              className="inline-flex h-12 items-center rounded-full bg-moss px-5 text-paper hover:bg-ink"
+          <h1>Mouth full.</h1>
+          <p>
+            Pimu keeps every shiny pebble it finds and never puts one down. It would explain, but,
+            you know.
+          </p>
+          <a className="btn" href="#feed">
+            Feed Pimu
+          </a>
+        </div>
+        <button
+          ref={ref}
+          type="button"
+          className="poke"
+          aria-label="Poke Pimu"
+          onClick={() => setPokes(pokes + 1)}
+        >
+          <span key={pokes} className="bubble" role="status">
+            {poke.say}
+          </span>
+          <Pimu
+            key={`p${pokes}`}
+            className={pokes ? "gulp" : "chew"}
+            full={0.92}
+            mood={poke.mood}
+            look={look}
+          >
+            <Pebble kind={0} x={20} y={336} scale={1.2} />
+            <Pebble kind={1} x={66} y={352} scale={0.85} />
+            <Pebble kind={2} x={384} y={340} scale={1.1} />
+            <Pebble kind={3} x={344} y={356} scale={0.75} />
+          </Pimu>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Today's date, refreshed when the visitor comes back to a tab left open overnight. */
+function useToday() {
+  const [day, setDay] = useState("");
+  useEffect(() => {
+    const check = () => setDay(todayKey());
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  return day;
+}
+
+type Beat = { kind: "fed"; id: ActionId } | { kind: "itch" } | { kind: "sneezed" } | null;
+
+function Feed() {
+  const { pebbles, outfit, doneOn, feed, sneeze } = usePimu();
+  const day = useToday();
+  const [beat, setBeat] = useState<Beat>(null);
+  const [acting, setActing] = useState(false);
+  const timer = useRef(0);
+  const sneezeButton = useRef<HTMLButtonElement>(null);
+  const { stage, next, full } = stageFor(pebbles);
+  const eased = useEased(full);
+  const left = ACTIONS.filter((action) => doneOn[action.id] !== day).length;
+
+  // The face reacts for a moment, then settles into the mood of its stage.
+  const react = (to: Beat, ms: number) => {
+    window.clearTimeout(timer.current);
+    setBeat(to);
+    setActing(true);
+    if (ms) timer.current = window.setTimeout(() => setActing(false), ms);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const itching = beat?.kind === "itch";
+  const mood: Mood =
+    !acting || !beat
+      ? stage.mood
+      : ({ fed: "joy", itch: "strain", sneezed: "sneeze" }[beat.kind] as Mood);
+
+  let line = pebbles ? "Still holding every one." : "Empty cheeks. It is looking at you.";
+  if (itching) line = "Ah… aah… This empties both cheeks. There is no getting them back.";
+  else if (beat?.kind === "sneezed")
+    line = "ACHOO! Every pebble gone. Start again whenever you like.";
+  else if (beat?.kind === "fed" && left)
+    line = ACTIONS.find((action) => action.id === beat.id)!.line;
+  else if (pebbles && !left) line = "That is all four for today. mmf. Come back tomorrow.";
+
+  return (
+    <section id="feed" className="feed">
+      <div className="in">
+        <div className="pet">
+          <Pimu
+            key={beat?.kind === "fed" ? `${beat.id}${pebbles}` : beat?.kind}
+            className={beat ? "gulp" : undefined}
+            full={eased}
+            mood={mood}
+            outfit={outfit}
+            label={`Your Pimu. ${stage.name}, ${pebbleCount(pebbles)}.`}
+          >
+            {beat?.kind === "fed" && acting ? (
+              <g className="drop">
+                <Pebble
+                  kind={ACTIONS.findIndex((action) => action.id === beat.id)}
+                  x={200}
+                  y={204}
+                  scale={1.3}
+                />
+              </g>
+            ) : null}
+          </Pimu>
+          <p className="tally">
+            <b>{pebbleCount(pebbles)}</b>
+            <span>
+              {next
+                ? `Next: ${next.name.toLowerCase()}, ${next.min - pebbles} to go`
+                : "Full moon. Nothing left to prove."}
+            </span>
+          </p>
+        </div>
+        <div>
+          <h2>Go on, feed it</h2>
+          <p>
+            Do one small, sensible thing with your money. Tap it here and Pimu gets a pebble. Each
+            one counts once a day.
+          </p>
+          <ul className="actions">
+            {ACTIONS.map((action, i) => {
+              const done = day !== "" && doneOn[action.id] === day;
+              return (
+                <li key={action.id}>
+                  <button
+                    type="button"
+                    className="action"
+                    aria-disabled={done}
+                    onClick={() => {
+                      if (!done && feed(action.id)) react({ kind: "fed", id: action.id }, 1300);
+                    }}
+                  >
+                    <svg viewBox="-28 -26 56 52" aria-hidden="true">
+                      {done ? (
+                        <path d="M-14 1L-4 11L15 -11" className="tick" />
+                      ) : (
+                        <Pebble kind={i} />
+                      )}
+                    </svg>
+                    <span>
+                      {action.label}
+                      {done ? <small>In the cheek. Again tomorrow.</small> : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="line" role="status">
+            {line}
+          </p>
+          <div className="row">
+            <button
+              ref={sneezeButton}
+              type="button"
+              className="btn white"
+              aria-disabled={!pebbles}
+              onClick={() => {
+                if (itching) {
+                  sneeze();
+                  react({ kind: "sneezed" }, 2600);
+                } else if (pebbles) react({ kind: "itch" }, 0);
+              }}
             >
-              {t.cta.reserve}
-            </Link>
-            <Link
-              to="/companion"
-              className="inline-flex h-12 items-center rounded-full border border-line px-5 hover:border-moss"
-            >
-              {t.cta.practice}
-            </Link>
+              {itching ? "Let it out" : "Make it sneeze"}
+            </button>
+            {itching ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setBeat(null);
+                  sneezeButton.current?.focus();
+                }}
+              >
+                Hold it in
+              </button>
+            ) : null}
           </div>
-          <p className="mt-6 max-w-md text-sm text-muted">{h.note}</p>
+          <p className="fine">Tapping moves no money. Pimu takes your word for it.</p>
         </div>
-        <figure className="overflow-hidden rounded-3xl bg-stone">
-          <img src="/photos/hero.jpg" alt={h.heroAlt} className="aspect-hero w-full object-cover" />
-        </figure>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <section className="border-y border-line bg-stone/50">
-        <div className="wrap py-14">
-          <Ritual heading={h.ritualTitle} />
+function Days() {
+  const pebbles = usePimu((s) => s.pebbles);
+  const here = stageFor(pebbles).stage.id;
+  return (
+    <section className="days">
+      <div className="in">
+        <div className="split">
+          <h2>Days, not dollars</h2>
+          <p>
+            A pebble is a pebble, whether you saved ten or ten thousand. Pimu takes four a day at
+            most, so the only way to a full moon is to keep coming back.
+          </p>
         </div>
-      </section>
-
-      <section className="wrap py-16">
-        <h2 className="text-4xl">{h.loopTitle}</h2>
-        <ol className="mt-8 grid gap-6 md:grid-cols-3">
-          {h.loop.map((step, index) => (
-            <li key={step.title} className="rounded-3xl border border-line p-5">
-              <p className="display text-clay">{index + 1}</p>
-              <h3 className="mt-3 text-2xl">{step.title}</h3>
-              <p className="mt-2 text-sm text-muted">{step.body}</p>
+        <ol>
+          {STAGES.map((stage) => (
+            <li key={stage.id} aria-current={stage.id === here ? "step" : undefined}>
+              <Pimu full={stage.full} mood={stage.mood} />
+              <div>
+                <b>{stage.name}</b>
+                <span>{stage.min ? `${pebbleCount(stage.min)}` : "Where everyone starts"}</span>
+                {stage.id === here ? <em>You are here</em> : null}
+              </div>
             </li>
           ))}
         </ol>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <section className="wrap grid items-center gap-8 pb-16 md:grid-cols-2">
-        <div>
-          <h2 className="text-4xl">{h.wardrobeTitle}</h2>
-          <p className="mt-4 text-muted">{h.wardrobeLead}</p>
-          <Link to="/companion" className="mt-6 inline-flex h-11 items-center text-moss underline">
-            {t.cta.practice}
-          </Link>
+function Wardrobe() {
+  const { pebbles, outfit, wear } = usePimu();
+  return (
+    <section id="wear" className="wear">
+      <div className="in">
+        <div className="split">
+          <h2>Something to wear</h2>
+          <p>
+            Pebbles unlock outfits. It is a wardrobe, not a ranking. Nobody sees it but you two.
+          </p>
         </div>
-        <figure className="overflow-hidden rounded-3xl">
-          <img src="/photos/carry.jpg" alt={h.carryAlt} className="aspect-land w-full object-cover" />
-          <figcaption className="sr-only">{h.carryTitle}</figcaption>
-        </figure>
-      </section>
+        <ul>
+          {OUTFITS.map((item) => {
+            const ready = pebbles >= item.cost;
+            const on = outfit === item.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-disabled={!ready}
+                  onClick={() => wear(item.id)}
+                >
+                  <Pimu full={0.3} outfit={item.id} />
+                  <b>{item.name}</b>
+                  <span>{item.line}</span>
+                  <em>
+                    {on
+                      ? "Wearing it"
+                      : ready
+                        ? "Put it on"
+                        : `${item.cost - pebbles} more to unlock`}
+                  </em>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-      <section className="wrap grid items-center gap-8 pb-16 md:grid-cols-2">
-        <figure className="order-2 overflow-hidden rounded-3xl md:order-1">
-          <img src="/photos/stone.jpg" alt={h.stoneAlt} className="aspect-land w-full object-cover" />
-        </figure>
-        <div className="order-1 md:order-2">
-          <h2 className="text-4xl">{h.carryTitle}</h2>
-          <p className="mt-4 text-muted">{h.carryLead}</p>
-          <Link to="/stone" className="mt-6 inline-flex h-11 items-center text-moss underline">
-            {t.cta.stone}
-          </Link>
-        </div>
-      </section>
+const THOUGHTS = [
+  {
+    said: "Mmmf mf mmf.",
+    meant:
+      "Read one bill all the way down. If you find a mistake, good. If you find nothing, also good. You looked.",
+  },
+  {
+    said: "Mf mmf mmmmf!",
+    meant: "A purchase you skipped is money you already put somewhere. Say where.",
+  },
+  {
+    said: "MMF. Mmf mf.",
+    meant: "If the count starts to feel like a debt, sneeze. That is what it is for.",
+  },
+];
 
-      <section className="bg-moss text-paper">
-        <div className="wrap py-16">
-          <h2 className="max-w-xl text-4xl text-paper">{h.closeTitle}</h2>
-          <p className="mt-4 max-w-xl text-stone">{h.closeLead}</p>
-          <Link
-            to="/reserve"
-            className="mt-8 inline-flex h-12 items-center rounded-full bg-paper px-5 text-ink"
-          >
-            {t.cta.reserve}
-          </Link>
+function Thoughts() {
+  const [open, setOpen] = useState<number[]>([]);
+  return (
+    <section className="thoughts">
+      <div className="in">
+        <h2>It has a lot to say</h2>
+        <p>None of it clearly. Tap a bubble to translate.</p>
+        <ul>
+          {THOUGHTS.map((thought, i) => {
+            const shown = open.includes(i);
+            return (
+              <li key={thought.said}>
+                <button
+                  type="button"
+                  aria-expanded={shown}
+                  onClick={() => setOpen(shown ? open.filter((item) => item !== i) : [...open, i])}
+                >
+                  <b>{thought.said}</b>
+                  {shown ? <span>{thought.meant}</span> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const STICKERS = [
+  ["01-mmf", "mmf.", "everything"],
+  ["02-good-morning", "gmmmf", "good morning"],
+  ["03-good-night", "gnmmf", "good night"],
+  ["04-hold", "hodmmf", "hold"],
+  ["05-mine", "mmfine.", "mine"],
+  ["06-one-more", "one mmfore", "one more"],
+  ["07-panic", "MMF!", "red candle"],
+  ["08-who-sold", "who smmfld?", "who sold?"],
+  ["09-moon", "mmfoon", "moon"],
+  ["10-thanks", "thmmfks", "thanks"],
+  ["11-welcome", "welcmmf", "welcome"],
+  ["12-sneeze", "ACHOO!", "a sneeze"],
+];
+
+function Stickers() {
+  return (
+    <section id="stickers" className="speak">
+      <div className="in">
+        <h2>Speak Pimu</h2>
+        <p>Twelve stickers, one vocabulary. The only word it ever says clearly is the sneeze.</p>
+        <a className="btn" href="/pimu/pimu-stickers.zip" download>
+          Download all 12
+        </a>
+        <ul>
+          {STICKERS.map(([file, said, meaning]) => (
+            <li key={file}>
+              <a href={`/pimu/stickers/${file}.png`} download={`pimu-${file}.png`}>
+                <img
+                  src={`/pimu/stickers/${file}.png`}
+                  width={512}
+                  height={512}
+                  loading="lazy"
+                  alt={`Download sticker: ${said}`}
+                />
+                {meaning}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Token() {
+  return (
+    <section className="token">
+      <div className="in">
+        <div className="split">
+          <h2>No token yet</h2>
+          <p>
+            When there is one, its address will be on this page first. Until then, anyone selling
+            you a Pimu token is not us. Pimu is a character, not a promise of profit.
+          </p>
         </div>
-      </section>
-    </SiteFrame>
+        <footer>
+          <p>Pimuko is the long name. Pimu is the one with the cheeks.</p>
+          <details>
+            <summary>The small print. Read it to the end, it is worth a pebble.</summary>
+            <h3>What Pimu is not</h3>
+            <p>
+              Not a bank, a broker, an exchange, a wallet or financial advice. Nothing on this page
+              moves money, and nothing is for sale. What you do with your money is your decision.
+            </p>
+            <h3>What it remembers</h3>
+            <p>
+              Your pebbles, your outfit and which actions you tapped today. All of it is saved in
+              this browser and none of it is sent to us. There are no accounts and no forms.
+              Clearing your browser data deletes it. So does a sneeze.
+            </p>
+            <h3>Who else is involved</h3>
+            <p>
+              The page is hosted by Vercel, which handles visits the way any web host does. It also
+              loads a script from grok.com, the tool the first version of this site was built with.
+            </p>
+            <h3>The rest</h3>
+            <p>
+              Pimu, the name Pimuko, the drawings and the words belong to Resilia. The page comes as
+              it is and may change. It is not aimed at children.
+            </p>
+          </details>
+        </footer>
+      </div>
+    </section>
   );
 }

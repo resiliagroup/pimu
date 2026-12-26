@@ -8,21 +8,20 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pimuko" },
+      { title: "Pimuko: mouth full" },
       {
         name: "description",
         content:
-          "Pimuko is a pocket companion for money habits. Pimu lives on a small stone. The practice is free.",
+          "Meet Pimu, a creature with its cheeks full of pebbles. Do one small, sensible thing with your money and it gets another.",
       },
-      { name: "theme-color", content: "#f3efe6" },
+      { name: "theme-color", content: "#b9aee8" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/bricolage-grotesque.woff2", crossOrigin: "anonymous" },
     ],
   }),
   component: () => (
