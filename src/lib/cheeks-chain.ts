@@ -1,0 +1,243 @@
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  defineChain,
+  formatEther,
+  http,
+  parseAbi,
+  parseEther,
+  type Address,
+  type EIP1193Provider,
+} from "viem";
+import { CHEEKS_ADDRESS, RPC_URL, type CheeksView } from "@/lib/cheeks";
+
+declare global {
+  interface Window {
+    ethereum?: EIP1193Provider;
+  }
+}
+
+const chain = defineChain({
+  id: 4663,
+  name: "Robinhood Chain",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: { default: { http: [RPC_URL] } },
+  blockExplorers: { default: { name: "Blockscout", url: "https://robinhoodchain.blockscout.com" } },
+});
+
+const cheeksAbi = parseAbi([
+  "function token() view returns (address)",
+  "function pot() view returns (uint256)",
+  "function capacity() view returns (uint256)",
+  "function waiting() view returns (uint256)",
+  "function marketingBps() view returns (uint256)",
+  "function itchEnd() view returns (uint256)",
+  "function itchLimit() view returns (uint256)",
+  "function moveCost() view returns (uint256)",
+  "function breath() view returns (uint256)",
+  "function lastSneeze() view returns (uint256)",
+  "function crews(uint256) view returns (uint256 burned, uint256 reward)",
+  "function tuckedBy(address) view returns (uint256)",
+  "function owedTo(address) view returns (uint256)",
+  "function shareOf(address) view returns (uint256)",
+  "function crewBurnedBy(address) view returns (uint256)",
+  "function tuck(uint256)",
+  "function untuck(uint256)",
+  "function collect(address) returns (uint256)",
+  "function holdItIn(uint256) returns (bool)",
+  "function tickle(uint256) returns (bool)",
+  "function poke()",
+  "error MouthFull()",
+  "error TooExpensive()",
+  "error CannotMoveFurther()",
+  "error TooMuch()",
+  "error TransferFailed()",
+]);
+const tokenAbi = parseAbi([
+  "function balanceOf(address) view returns (uint256)",
+  "function allowance(address, address) view returns (uint256)",
+  "function approve(address, uint256) returns (bool)",
+]);
+
+const cheeks = { address: CHEEKS_ADDRESS as Address, abi: cheeksAbi } as const;
+const reader = createPublicClient({
+  chain,
+  transport: http(RPC_URL, { batch: true }),
+  pollingInterval: 1000,
+});
+
+const RULE = { window: 1800n, step: 300n, lastCall: 120n };
+
+export type LiveView = CheeksView & {
+  owed: number;
+  breath: number;
+  /** Someone has to call the contract for what is due to happen. */
+  due: "sneeze" | "fees" | null;
+};
+
+export async function readCheeks(me?: Address): Promise<LiveView> {
+  const read = <
+    const N extends
+      | "token"
+      | "pot"
+      | "capacity"
+      | "waiting"
+      | "marketingBps"
+      | "itchEnd"
+      | "itchLimit"
+      | "moveCost"
+      | "breath"
+      | "lastSneeze",
+  >(
+    functionName: N,
+  ) => reader.readContract({ ...cheeks, functionName });
+  const [
+    block,
+    token,
+    pot,
+    capacity,
+    waiting,
+    marketingBps,
+    itchEnd,
+    itchLimit,
+    moveCost,
+    breath,
+    lastSneeze,
+  ] = await Promise.all([
+    reader.getBlock(),
+    read("token"),
+    read("pot"),
+    read("capacity"),
+    read("waiting"),
+    read("marketingBps"),
+    read("itchEnd"),
+    read("itchLimit"),
+    read("moveCost"),
+    read("breath"),
+    read("lastSneeze"),
+  ]);
+  const mine = (functionName: "tuckedBy" | "owedTo" | "shareOf" | "crewBurnedBy") =>
+    me ? reader.readContract({ ...cheeks, functionName, args: [me] }) : 0n;
+  const [crew, tucked, owed, share, burned, wallet] = await Promise.all([
+    reader.readContract({ ...cheeks, functionName: "crews", args: [breath] }),
+    mine("tuckedBy"),
+    mine("owedTo"),
+    mine("shareOf"),
+    mine("crewBurnedBy"),
+    me && BigInt(token) !== 0n
+      ? reader.readContract({
+          address: token,
+          abi: tokenAbi,
+          functionName: "balanceOf",
+          args: [me],
+        })
+      : 0n,
+  ]);
+  const now = block.timestamp;
+  const itching = itchEnd !== 0n;
+  const hold = [itchEnd + RULE.step, now + RULE.window, itchLimit].reduce((a, b) =>
+    a < b ? a : b,
+  );
+  const tickle =
+    itchEnd - RULE.step > now + RULE.lastCall ? itchEnd - RULE.step : now + RULE.lastCall;
+  const over = itching && now >= itchEnd;
+  const full = pot + waiting - (waiting * marketingBps) / 10_000n;
+  return {
+    phase: itching ? "itching" : "filling",
+    pot: Number(formatEther(full)),
+    capacity: Number(formatEther(capacity)),
+    secondsLeft: itching && !over ? Number(itchEnd - now) : 0,
+    canHold: itching && !over && hold > itchEnd && wallet >= moveCost,
+    canTickle: itching && !over && tickle < itchEnd && wallet >= moveCost,
+    moveCost: Number(formatEther(moveCost)),
+    crewBurned: Number(formatEther(crew[0])),
+    myBurned: Number(formatEther(burned)),
+    myTucked: Number(formatEther(tucked)),
+    myShare: Number(formatEther(share)),
+    wallet: Number(formatEther(wallet)),
+    owed: Number(formatEther(owed)),
+    breath: Number(breath),
+    due: over
+      ? "sneeze"
+      : !itching && full >= capacity && now >= lastSneeze + 3600n
+        ? "fees"
+        : null,
+  };
+}
+
+export async function connect(): Promise<Address> {
+  if (!window.ethereum) throw new Error("No wallet found in this browser.");
+  const wallet = createWalletClient({ chain, transport: custom(window.ethereum) });
+  const [me] = await wallet.requestAddresses();
+  try {
+    await wallet.switchChain({ id: chain.id });
+  } catch {
+    await wallet.addChain({ chain });
+    await wallet.switchChain({ id: chain.id });
+  }
+  return me;
+}
+
+export type Action =
+  { do: "hold" | "tickle" | "collect" | "poke" } | { do: "tuck" | "untuck"; amount: string };
+
+/** Sends one action and waits until it is on the chain. Asks for the exact allowance first when one is needed. */
+export async function act(me: Address, action: Action) {
+  const wallet = createWalletClient({ account: me, chain, transport: custom(window.ethereum!) });
+  const done = async (hash: `0x${string}`) => {
+    const receipt = await reader.waitForTransactionReceipt({ hash });
+    if (receipt.status !== "success") throw new Error("The chain refused that. Nothing changed.");
+  };
+  const allow = async (amount: bigint) => {
+    const token = await reader.readContract({ ...cheeks, functionName: "token" });
+    const now = await reader.readContract({
+      address: token,
+      abi: tokenAbi,
+      functionName: "allowance",
+      args: [me, cheeks.address],
+    });
+    if (now >= amount) return;
+    await done(
+      await wallet.writeContract({
+        address: token,
+        abi: tokenAbi,
+        functionName: "approve",
+        args: [cheeks.address, amount],
+      }),
+    );
+  };
+  const base = { ...cheeks, account: me };
+  if (action.do === "tuck" || action.do === "untuck") {
+    const amount = parseEther(action.amount);
+    if (action.do === "tuck") await allow(amount);
+    await reader.simulateContract({ ...base, functionName: action.do, args: [amount] });
+    return done(await wallet.writeContract({ ...cheeks, functionName: action.do, args: [amount] }));
+  }
+  if (action.do === "hold" || action.do === "tickle") {
+    const functionName = action.do === "hold" ? "holdItIn" : "tickle";
+    const cost = await reader.readContract({ ...cheeks, functionName: "moveCost" });
+    // Two other moves may land first; anything dearer than that is refused.
+    const most = (cost * 133n) / 100n;
+    await allow(most);
+    await reader.simulateContract({ ...base, functionName, args: [most] });
+    return done(await wallet.writeContract({ ...cheeks, functionName, args: [most] }));
+  }
+  if (action.do === "collect")
+    return done(await wallet.writeContract({ ...cheeks, functionName: "collect", args: [me] }));
+  return done(await wallet.writeContract({ ...cheeks, functionName: "poke" }));
+}
+
+const PLAIN: [string, string][] = [
+  ["MouthFull", "Mouth full. No more PIMU goes in until after the sneeze."],
+  ["TooExpensive", "Others moved first and the price went up. Try again."],
+  ["CannotMoveFurther", "The clock cannot move further that way."],
+  ["TooMuch", "That is more than you have tucked in."],
+  ["rejected", "You cancelled it in your wallet."],
+  ["denied", "You cancelled it in your wallet."],
+];
+
+export function plainError(error: unknown) {
+  const text = error instanceof Error ? error.message : String(error);
+  return PLAIN.find(([key]) => text.includes(key))?.[1] ?? text.split("\n")[0];
+}

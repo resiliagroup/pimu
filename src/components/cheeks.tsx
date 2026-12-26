@@ -1,0 +1,270 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Pimu, useEased, type Mood } from "@/components/pimu";
+import {
+  CHEEKS_ADDRESS,
+  Practice,
+  RULES,
+  crewCut,
+  myFromCheeks,
+  myFromCrew,
+  type CheeksView,
+  type Move,
+} from "@/lib/cheeks";
+
+const Live = lazy(() => import("@/components/cheeks-live"));
+
+export const eth = (value: number) => `${value.toFixed(value && value < 0.01 ? 5 : 4)} ETH`;
+export const pimu = (value: number) => `${Math.round(value).toLocaleString("en-US")} PIMU`;
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+export function Cheeks() {
+  const live = CHEEKS_ADDRESS !== "";
+  return (
+    <section id="cheeks" className="cheeks">
+      <div className="in">
+        <div className="split">
+          <h2>One sneeze for everybody</h2>
+          <p>
+            {live
+              ? "Every PIMU trade drops ETH into"
+              : "When PIMU launches, every trade will drop ETH into"}{" "}
+            one pair of cheeks. When they are full, the nose itches. Burn PIMU to hold it in, or to
+            tickle it out. Then the ETH lands on everyone who tucked PIMU in.
+          </p>
+        </div>
+        {live ? (
+          <Suspense fallback={<p>Reading the chain…</p>}>
+            <Live />
+          </Suspense>
+        ) : (
+          <PracticeRound />
+        )}
+        <Rules />
+      </div>
+    </section>
+  );
+}
+
+/** The picture, the clock and the two buttons. Practice and live both draw through this. */
+export function Stage({
+  view,
+  busy,
+  onMove,
+  children,
+}: {
+  view: CheeksView;
+  busy?: boolean;
+  onMove: (move: Move) => void;
+  children?: ReactNode;
+}) {
+  const level = Math.min(1, view.pot / view.capacity);
+  const full = useEased(level);
+  const itching = view.phase === "itching";
+  const close = itching && view.secondsLeft <= 5 * 60;
+  const mood: Mood =
+    view.phase === "sneezed"
+      ? "sneeze"
+      : close
+        ? "panic"
+        : itching
+          ? "strain"
+          : level > 0.7
+            ? "smug"
+            : "flat";
+  return (
+    <div className="stage">
+      <div className="stage-pet">
+        <Pimu
+          className={close ? "shake" : undefined}
+          full={full}
+          mood={mood}
+          label={`The shared cheeks, ${Math.floor(level * 100)}% full`}
+        />
+      </div>
+      <div>
+        <p className="big">
+          {itching
+            ? clock(view.secondsLeft)
+            : view.phase === "sneezed"
+              ? "ACHOO!"
+              : `${Math.floor(level * 100)}% full`}
+        </p>
+        <div className="meter" aria-hidden="true">
+          <span style={{ width: `${full * 100}%` }} />
+        </div>
+        <p className="pot">
+          <b>{eth(view.pot)}</b> in the cheeks.{" "}
+          {itching
+            ? "Trades still add ETH, but no more PIMU goes in."
+            : `They hold ${eth(view.capacity)}.`}
+        </p>
+        <div className="moves">
+          <button
+            type="button"
+            className="btn sun"
+            aria-disabled={busy || !view.canHold}
+            onClick={() => !busy && view.canHold && onMove("hold")}
+          >
+            Hold it in<small>+5:00</small>
+          </button>
+          <button
+            type="button"
+            className="btn"
+            aria-disabled={busy || !view.canTickle}
+            onClick={() => !busy && view.canTickle && onMove("tickle")}
+          >
+            Tickle<small>−5:00</small>
+          </button>
+        </div>
+        <p className="cost">
+          {itching
+            ? `The next move burns ${pimu(view.moveCost)}. Each one costs 15% more.`
+            : "The two buttons wake up when the nose itches."}
+        </p>
+        <dl>
+          <div>
+            <dt>You have tucked in</dt>
+            <dd>{pimu(view.myTucked)}</dd>
+          </div>
+          <div>
+            <dt>If it sneezed now</dt>
+            <dd>{eth(myFromCheeks(view))}</dd>
+          </div>
+          <div>
+            <dt>Crew’s tenth</dt>
+            <dd>{eth(crewCut(view))}</dd>
+          </div>
+          <div>
+            <dt>Your part of it</dt>
+            <dd>{eth(myFromCrew(view))}</dd>
+          </div>
+        </dl>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PracticeRound() {
+  const round = useRef<Practice | null>(null);
+  const [view, setView] = useState<CheeksView | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const game = round.current!;
+      const now = performance.now();
+      // A real second is a minute while filling and half a minute during the itch.
+      const speed = game.phase === "filling" ? 60 : 30;
+      game.advance(Math.min(1, (now - last) / 1000) * speed);
+      last = now;
+      setView(game.view());
+      if (game.phase === "sneezed") setPlaying(false);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const start = () => {
+    round.current = new Practice();
+    setView(round.current.view());
+    setPlaying(true);
+  };
+  const game = round.current;
+  const idle: CheeksView = {
+    phase: "filling",
+    pot: RULES.firstCapacity * 0.55,
+    capacity: RULES.firstCapacity,
+    secondsLeft: 0,
+    canHold: false,
+    canTickle: false,
+    moveCost: RULES.firstCost,
+    crewBurned: 0,
+    myBurned: 0,
+    myTucked: 0,
+    myShare: 0,
+    wallet: 0,
+  };
+
+  return (
+    <>
+      <p className="badge">
+        Practice round. The crowd and the money are made up, and half an hour passes in a minute.
+      </p>
+      <Stage
+        view={view ?? idle}
+        onMove={(move) => {
+          if (game?.play(move)) setView(game.view());
+        }}
+      >
+        {playing && game ? (
+          <ul className="log" aria-label="What just happened">
+            {game.events.map((event) => (
+              <li key={event.id}>{event.text}</li>
+            ))}
+          </ul>
+        ) : (
+          <div role="status">
+            {game?.result ? (
+              <p className="result">
+                {eth(game.result.pot)} flew out. Your PIMU caught {eth(game.result.cheeks)}
+                {game.result.burned
+                  ? `, and as crew you caught ${eth(game.result.crew)} for the ${pimu(game.result.burned)} you burned. Whether that was a good deal depends on the price of PIMU.`
+                  : ". You never touched the clock, so the crew’s tenth went to others."}
+              </p>
+            ) : null}
+            <button type="button" className="btn white" onClick={start}>
+              {game ? "Play again" : "Play a practice round"}
+            </button>
+          </div>
+        )}
+      </Stage>
+    </>
+  );
+}
+
+function Rules() {
+  return (
+    <details className="rules">
+      <summary>All the rules, including the ones that can cost you</summary>
+      <ul>
+        <li>
+          Each trade pays 3%: 1% to Pons, the launchpad, and 2% creator tax. Out of that, 2.7% of
+          the trade reaches Pimu.
+        </li>
+        <li>
+          Of what reaches Pimu, 70% goes into the cheeks and 30% to our marketing wallet. That split
+          can never change.
+        </li>
+        <li>
+          Tucked PIMU comes out whenever you want, with no fee. You lose only the time it had
+          gathered since the last sneeze.
+        </li>
+        <li>
+          Your share is how much you tucked in, times how long. After each sneeze everybody’s time
+          starts again at zero.
+        </li>
+        <li>
+          The first itch comes at 0.25 ETH. Cheeks that fill within six hours grow by half, slow
+          ones shrink by a third.
+        </li>
+        <li>If a week passes without a sneeze, a pot of 0.01 ETH is enough to start the itch.</li>
+        <li>An itch starts at 30 minutes and is over within 3 hours, whatever anyone burns.</li>
+        <li>
+          <b>Burned PIMU is gone.</b> The crew shares a tenth of the sneeze by what each one burned,
+          and that can be worth less than what you burned.
+        </li>
+        <li>
+          <b>No trades, no sneeze.</b> The ETH comes only from trading fees. PIMU can lose all its
+          value.
+        </li>
+        <li>
+          Nobody can pause the contract, change it or take what is inside. But Pons, which collects
+          the fees, is able to send future ones elsewhere.
+        </li>
+      </ul>
+    </details>
+  );
+}

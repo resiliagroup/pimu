@@ -279,6 +279,145 @@
     animation: fling 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) both;
   }
 
+  .cheeks {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .cheeks :focus-visible {
+    outline-color: var(--color-cream);
+  }
+  .cheeks a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .cheeks .badge {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.35rem 1rem 0.45rem;
+    border-radius: 1.5rem;
+    background: var(--color-lilac);
+    color: var(--color-ink);
+    font-weight: 800;
+    font-size: 1.0625rem;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 2rem 3.5rem;
+    margin-top: 1.5rem;
+  }
+  .stage-pet {
+    padding: 1.5rem;
+    border-radius: 3rem;
+    background: var(--color-lilac);
+  }
+  .stage .big {
+    font-size: clamp(4rem, 9vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  .meter {
+    height: 1.75rem;
+    margin: 1rem 0;
+    overflow: hidden;
+    border: 5px solid var(--color-cream);
+    border-radius: 1rem;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    background: var(--color-cheek);
+  }
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0 0.75rem;
+  }
+  .moves .btn {
+    flex-direction: column;
+    min-height: 5.25rem;
+    padding: 0 0.5rem;
+  }
+  .moves small {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  .btn.sun {
+    background: var(--color-sun);
+  }
+  .stage dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .stage dt {
+    font-size: 1.0625rem;
+  }
+  .stage dd {
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .log {
+    min-height: 10rem;
+    font-size: 1.0625rem;
+  }
+  .log li {
+    padding-block: 0.2rem;
+  }
+  .log li:first-child {
+    font-weight: 800;
+  }
+  .result {
+    margin-bottom: 1rem;
+  }
+  .wallet {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .wallet input {
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    margin-top: 0.4rem;
+    padding: 0 1.25rem;
+    border: 5px solid var(--color-cream);
+    border-radius: 1.5rem;
+    background: transparent;
+    font-size: 1.3125rem;
+    font-weight: 800;
+  }
+  .wallet .btn {
+    padding: 0 1.25rem;
+    font-size: 1.1875rem;
+  }
+  .rules {
+    max-width: 52rem;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 6px solid var(--color-cream);
+  }
+  .rules summary {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    cursor: pointer;
+    font-weight: 800;
+  }
+  .rules li {
+    margin: 0.5rem 0 0 1.25rem;
+    list-style: disc;
+  }
+  .shake {
+    transform-origin: 50% 90%;
+    animation: shake 0.35s linear infinite;
+  }
+
   .days {
     background: var(--color-sun);
   }
@@ -484,8 +623,20 @@
 }
 
 @media (max-width: 760px) {
+  .nav {
+    gap: 0.5rem;
+  }
+  .nav nav {
+    gap: 0.8rem;
+    font-size: 1.0625rem;
+  }
+  .mark {
+    gap: 0.4rem;
+    font-size: 1.375rem;
+  }
   .hero .in,
   .feed .in,
+  .stage,
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -545,9 +696,24 @@
   }
 }
 
+@media (max-width: 400px) {
+  .mark span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
 @keyframes chew {
   50% {
     transform: scale(1.018, 0.982);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: rotate(-1.2deg);
+  }
+  75% {
+    transform: rotate(1.2deg);
   }
 }
 @keyframes gulp {
