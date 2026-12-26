@@ -9,6 +9,14 @@ const LINKS = [
   { to: "/about", label: "About" },
 ] as const;
 
+const FOOT = [
+  { to: "/app", label: "App" },
+  { to: "/docs", label: "Docs" },
+  { to: "/roadmap", label: "Roadmap" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/credits", label: "Credits" },
+] as const;
+
 export function Shell({
   children,
   crumb,
@@ -20,7 +28,7 @@ export function Shell({
 }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <div className="min-h-screen bg-bg text-fg">
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
       <header className="sticky top-0 z-20 border-b border-line bg-bg">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
           <Link to="/" className="inline-flex min-h-11 items-center font-semibold tracking-tight">
@@ -45,7 +53,20 @@ export function Shell({
           {extra ? <div className="ml-auto">{extra}</div> : null}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-4">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4">{children}</main>
+      <footer className="border-t border-line">
+        <nav aria-label="More" className="mx-auto flex max-w-5xl flex-wrap gap-1 px-1 py-2">
+          {FOOT.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`inline-flex min-h-11 items-center px-3 text-sm ${path === item.to ? "text-neon" : "text-muted hover:text-fg"}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </footer>
     </div>
   );
 }
