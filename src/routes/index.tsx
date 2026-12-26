@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Cheeks } from "@/components/cheeks";
 import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
 import {
   ACTIONS,
@@ -29,9 +30,10 @@ function Home() {
         <div className="nav">
           <a className="mark" href="/">
             <img src="/pimu/icon.svg" alt="" width={52} height={52} />
-            Pimu
+            <span>Pimu</span>
           </a>
           <nav aria-label="Sections">
+            <a href="#cheeks">Cheeks</a>
             <a href="#feed">Feed</a>
             <a href="#wear">Wear</a>
             <a href="#stickers">Stickers</a>
@@ -40,6 +42,7 @@ function Home() {
       </header>
       <main>
         <Hero />
+        <Cheeks />
         <Feed />
         <Days />
         <Wardrobe />
