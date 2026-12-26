@@ -1,3 +1,7 @@
 # Pimuko
 
-A pocket pet. The short name is Pimu. One play a day grows it. There is no device and no coin on this site.
+Pocket companion for money habits. Pimu is the short name.
+
+This studio preview is original to Pimuko. The practice, the list, and the journal stay in the browser. It is not a bank, a broker, or a copy of another product.
+
+Intended home: [pimuko.xyz](https://pimuko.xyz)

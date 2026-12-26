@@ -1,6 +1,4 @@
 {
   "title": "Pimuko",
-  "type": "x:game",
-  "card": "custom",
-  "color": "CCFF00"
+  "card": "custom"
 }

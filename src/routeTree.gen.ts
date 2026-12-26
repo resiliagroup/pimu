@@ -10,30 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as BookRouteImport } from './routes/book'
-import { Route as HatchRouteImport } from './routes/hatch'
+import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as HowRouteImport } from './routes/how'
-import { Route as PlayRouteImport } from './routes/play'
+import { Route as JournalRouteImport } from './routes/journal'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReserveRouteImport } from './routes/reserve'
+import { Route as StoneRouteImport } from './routes/stone'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HatchRoute = HatchRouteImport.update({
-  id: '/hatch',
-  path: '/hatch',
+const CompanionRoute = CompanionRouteImport.update({
+  id: '/companion',
+  path: '/companion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowRoute = HowRouteImport.update({
@@ -41,52 +34,116 @@ const HowRoute = HowRouteImport.update({
   path: '/how',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlayRoute = PlayRouteImport.update({
-  id: '/play',
-  path: '/play',
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReserveRoute = ReserveRouteImport.update({
+  id: '/reserve',
+  path: '/reserve',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoneRoute = StoneRouteImport.update({
+  id: '/stone',
+  path: '/stone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalSlugRoute = JournalSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => JournalRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/book': typeof BookRoute
-  '/hatch': typeof HatchRoute
+  '/companion': typeof CompanionRoute
   '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/journal': typeof JournalRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/reserve': typeof ReserveRoute
+  '/stone': typeof StoneRoute
+  '/terms': typeof TermsRoute
+  '/journal/$slug': typeof JournalSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/book': typeof BookRoute
-  '/hatch': typeof HatchRoute
+  '/companion': typeof CompanionRoute
   '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/journal': typeof JournalRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/reserve': typeof ReserveRoute
+  '/stone': typeof StoneRoute
+  '/terms': typeof TermsRoute
+  '/journal/$slug': typeof JournalSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/book': typeof BookRoute
-  '/hatch': typeof HatchRoute
+  '/companion': typeof CompanionRoute
   '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/journal': typeof JournalRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/reserve': typeof ReserveRoute
+  '/stone': typeof StoneRoute
+  '/terms': typeof TermsRoute
+  '/journal/$slug': typeof JournalSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/book' | '/hatch' | '/how' | '/play'
+  fullPaths:
+    | '/'
+    | '/companion'
+    | '/how'
+    | '/journal'
+    | '/privacy'
+    | '/reserve'
+    | '/stone'
+    | '/terms'
+    | '/journal/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/book' | '/hatch' | '/how' | '/play'
-  id: '__root__' | '/' | '/about' | '/book' | '/hatch' | '/how' | '/play'
+  to:
+    | '/'
+    | '/companion'
+    | '/how'
+    | '/journal'
+    | '/privacy'
+    | '/reserve'
+    | '/stone'
+    | '/terms'
+    | '/journal/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/companion'
+    | '/how'
+    | '/journal'
+    | '/privacy'
+    | '/reserve'
+    | '/stone'
+    | '/terms'
+    | '/journal/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  BookRoute: typeof BookRoute
-  HatchRoute: typeof HatchRoute
+  CompanionRoute: typeof CompanionRoute
   HowRoute: typeof HowRoute
-  PlayRoute: typeof PlayRoute
+  JournalRoute: typeof JournalRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
+  ReserveRoute: typeof ReserveRoute
+  StoneRoute: typeof StoneRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -98,25 +155,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hatch': {
-      id: '/hatch'
-      path: '/hatch'
-      fullPath: '/hatch'
-      preLoaderRoute: typeof HatchRouteImport
+    '/companion': {
+      id: '/companion'
+      path: '/companion'
+      fullPath: '/companion'
+      preLoaderRoute: typeof CompanionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how': {
@@ -126,23 +169,71 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/play': {
-      id: '/play'
-      path: '/play'
-      fullPath: '/play'
-      preLoaderRoute: typeof PlayRouteImport
+    '/journal': {
+      id: '/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reserve': {
+      id: '/reserve'
+      path: '/reserve'
+      fullPath: '/reserve'
+      preLoaderRoute: typeof ReserveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stone': {
+      id: '/stone'
+      path: '/stone'
+      fullPath: '/stone'
+      preLoaderRoute: typeof StoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal/$slug': {
+      id: '/journal/$slug'
+      path: '/$slug'
+      fullPath: '/journal/$slug'
+      preLoaderRoute: typeof JournalSlugRouteImport
+      parentRoute: typeof JournalRoute
     }
   }
 }
 
+interface JournalRouteChildren {
+  JournalSlugRoute: typeof JournalSlugRoute
+}
+
+const JournalRouteChildren: JournalRouteChildren = {
+  JournalSlugRoute: JournalSlugRoute,
+}
+
+const JournalRouteWithChildren =
+  JournalRoute._addFileChildren(JournalRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  BookRoute: BookRoute,
-  HatchRoute: HatchRoute,
+  CompanionRoute: CompanionRoute,
   HowRoute: HowRoute,
-  PlayRoute: PlayRoute,
+  JournalRoute: JournalRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
+  ReserveRoute: ReserveRoute,
+  StoneRoute: StoneRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

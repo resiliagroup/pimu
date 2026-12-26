@@ -1,92 +1,101 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Blob } from "@/components/pimu/blob";
-import { Shell } from "@/components/pimu/shell";
+import { SiteFrame, useCopy } from "@/components/site/frame";
+import { Ritual } from "@/components/site/ritual";
+import { Kicker } from "@/components/site/prose";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => ({
-    meta: [
-      { title: "Pimuko" },
-      { name: "description", content: "A pocket pet. Play once a day. Pimu grows four sizes, then it stops." },
-    ],
-  }),
 });
 
 function Home() {
+  const t = useCopy();
+  const h = t.home;
   return (
-    <Shell>
-      <section className="grid items-center gap-10 md:grid-cols-[1.1fr_0.9fr]">
+    <SiteFrame title={h.title}>
+      <section className="wrap grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
         <div>
-          <p className="text-xs tracking-[0.2em] text-neon">Pimu</p>
-          <h1 className="mt-3 text-5xl leading-none font-semibold tracking-tight md:text-6xl">
-            A daily habit
-            <br />
-            within reach.
-          </h1>
-          <p className="mt-4 max-w-md text-lg text-muted">
-            A pocket pet that grows when you come back. One play a day. Four sizes. Then it stops.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link to="/app" className="inline-flex min-h-11 items-center bg-neon px-5 font-medium text-neon-ink">
-              Play
+          <Kicker>{h.kicker}</Kicker>
+          <h1 className="mt-3 text-5xl md:text-6xl">{h.h1}</h1>
+          <p className="mt-5 max-w-xl text-lg text-muted">{h.lead}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              to="/reserve"
+              className="inline-flex h-12 items-center rounded-full bg-moss px-5 text-paper hover:bg-ink"
+            >
+              {t.cta.reserve}
             </Link>
-            <Link to="/pre-order" className="inline-flex min-h-11 items-center border border-line px-5">
-              Hatch a Pimu
+            <Link
+              to="/companion"
+              className="inline-flex h-12 items-center rounded-full border border-line px-5 hover:border-moss"
+            >
+              {t.cta.practice}
             </Link>
           </div>
+          <p className="mt-6 max-w-md text-sm text-muted">{h.note}</p>
         </div>
-        <div className="border border-line bg-surface p-8">
-          <Blob stage={2} />
-          <p className="mt-4 text-center text-sm text-muted">Pimu is listening.</p>
+        <figure className="overflow-hidden rounded-3xl bg-stone">
+          <img src="/photos/hero.jpg" alt={h.heroAlt} className="aspect-hero w-full object-cover" />
+        </figure>
+      </section>
+
+      <section className="border-y border-line bg-stone/50">
+        <div className="wrap py-14">
+          <Ritual heading={h.ritualTitle} />
         </div>
       </section>
 
-      <section className="mt-16 grid gap-6 border-t border-line pt-10 md:grid-cols-2">
+      <section className="wrap py-16">
+        <h2 className="text-4xl">{h.loopTitle}</h2>
+        <ol className="mt-8 grid gap-6 md:grid-cols-3">
+          {h.loop.map((step, index) => (
+            <li key={step.title} className="rounded-3xl border border-line p-5">
+              <p className="display text-clay">{index + 1}</p>
+              <h3 className="mt-3 text-2xl">{step.title}</h3>
+              <p className="mt-2 text-sm text-muted">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="wrap grid items-center gap-8 pb-16 md:grid-cols-2">
         <div>
-          <p className="text-xs tracking-[0.18em] text-muted uppercase">How it works</p>
-          <h2 className="mt-2 text-4xl font-semibold">Play. It grows.</h2>
+          <h2 className="text-4xl">{h.wardrobeTitle}</h2>
+          <p className="mt-4 text-muted">{h.wardrobeLead}</p>
+          <Link to="/companion" className="mt-6 inline-flex h-11 items-center text-moss underline">
+            {t.cta.practice}
+          </Link>
         </div>
-        <div className="border border-line p-5">
-          <p className="text-sm text-muted">One play</p>
-          <p className="mt-2 text-3xl font-semibold">
-            +25 <span className="text-neon">pts</span>
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            No chart. No buy. The day pays points, and the pet grows one size. A bigger stack cannot skip a day.
-          </p>
+        <figure className="overflow-hidden rounded-3xl">
+          <img src="/photos/carry.jpg" alt={h.carryAlt} className="aspect-land w-full object-cover" />
+          <figcaption className="sr-only">{h.carryTitle}</figcaption>
+        </figure>
+      </section>
+
+      <section className="wrap grid items-center gap-8 pb-16 md:grid-cols-2">
+        <figure className="order-2 overflow-hidden rounded-3xl md:order-1">
+          <img src="/photos/stone.jpg" alt={h.stoneAlt} className="aspect-land w-full object-cover" />
+        </figure>
+        <div className="order-1 md:order-2">
+          <h2 className="text-4xl">{h.carryTitle}</h2>
+          <p className="mt-4 text-muted">{h.carryLead}</p>
+          <Link to="/stone" className="mt-6 inline-flex h-11 items-center text-moss underline">
+            {t.cta.stone}
+          </Link>
         </div>
       </section>
 
-      <section className="mt-16 grid gap-4 md:grid-cols-3">
-        {[
-          ["Shades", "50 points", "Owned when you earn them."],
-          ["Bow", "100 points", "Wear it in the app."],
-          ["Crown", "200 points", "The last look. Then it stops."],
-        ].map(([title, cost, body]) => (
-          <div key={title} className="border border-line p-5">
-            <h3 className="text-xl font-semibold">{title}</h3>
-            <p className="mt-1 text-neon">{cost}</p>
-            <p className="mt-2 text-sm text-muted">{body}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="mt-16 grid gap-6 md:grid-cols-2">
-        <div>
-          <h2 className="text-4xl font-semibold">Level up. Dress up.</h2>
-          <p className="mt-3 max-w-md text-muted">
-            Every play earns points. Pimu grows from an egg to ripe, and you pick what it wears. It changes on this
-            page a second later.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-4xl font-semibold">Take it with you.</h2>
-          <p className="mt-3 max-w-md text-muted">
-            There is no device to buy. Open this site tomorrow. Leave it a week and it goes quiet. Come back and it
-            wakes, same size.
-          </p>
+      <section className="bg-moss text-paper">
+        <div className="wrap py-16">
+          <h2 className="max-w-xl text-4xl text-paper">{h.closeTitle}</h2>
+          <p className="mt-4 max-w-xl text-stone">{h.closeLead}</p>
+          <Link
+            to="/reserve"
+            className="mt-8 inline-flex h-12 items-center rounded-full bg-paper px-5 text-ink"
+          >
+            {t.cta.reserve}
+          </Link>
         </div>
       </section>
-    </Shell>
+    </SiteFrame>
   );
 }
