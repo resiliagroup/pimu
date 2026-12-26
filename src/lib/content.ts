@@ -1,9 +1,9 @@
-import type { HabitId, Lang, OutfitId, StageId } from "@/lib/pimu-store";
+import type { HabitId, OutfitId, StageId } from "@/lib/pimu-store";
 
 export type Dictionary = {
   brand: string;
   short: string;
-  nav: { how: string; companion: string; stone: string; journal: string; reserve: string };
+  nav: { how: string; companion: string; stone: string; journal: string; community: string; reserve: string };
   footer: {
     line: string;
     privacy: string;
@@ -112,6 +112,7 @@ const en: Dictionary = {
     companion: "Pimu",
     stone: "The stone",
     journal: "Journal",
+    community: "Community",
     reserve: "The list",
   },
   footer: {
@@ -122,7 +123,7 @@ const en: Dictionary = {
     studio: "A Resilia studio preview for pimuko.xyz",
   },
   cookie: {
-    body: "This preview keeps language, practice, and your list note in this browser. It does not load ads or analytics.",
+    body: "This preview keeps your practice and your list note in this browser. It does not load ads or analytics.",
     privacy: "Read privacy",
     close: "Understood",
   },
@@ -367,7 +368,7 @@ const en: Dictionary = {
       {
         title: "What stays on your device",
         body: [
-          "Language, warmth, the look you picked, which actions you logged today, whether you closed the storage note, and the reserve form (name, email, city, note, reference code) are saved in local storage under the key pimuko-v1.",
+          "Warmth, the look you picked, which actions you logged today, whether you closed the storage note, and the reserve form (name, email, city, note, reference code) are saved in local storage under the key pimuko-v1.",
           "We do not receive that information on a server from this preview. If you use another browser or phone, the practice starts over.",
         ],
       },
@@ -444,341 +445,4 @@ const en: Dictionary = {
   },
 };
 
-const tr: Dictionary = {
-  brand: "Pimuko",
-  short: "Pimu",
-  nav: {
-    how: "Nasıl işler",
-    companion: "Pimu",
-    stone: "Taş",
-    journal: "Günlük",
-    reserve: "Liste",
-  },
-  footer: {
-    line: "Pimuko küçük bir alışkanlığı tutar. Pimu onun kısa adıdır. İkisi de banka, aracı kurum ya da tavsiye değildir.",
-    privacy: "Gizlilik",
-    terms: "Koşullar",
-    journal: "Günlük",
-    studio: "pimuko.xyz için bir Resilia stüdyo önizlemesi",
-  },
-  cookie: {
-    body: "Bu önizleme dili, alıştırmayı ve liste notunu bu tarayıcıda tutar. Reklam ya da analiz yüklemez.",
-    privacy: "Gizliliği oku",
-    close: "Anladım",
-  },
-  cta: {
-    reserve: "Listeye yazıl",
-    practice: "Pimu ile çalış",
-    stone: "Taşı gör",
-    read: "Oku",
-  },
-  home: {
-    title: "Pimuko — avucunda duran alışkanlık",
-    kicker: "Pimu · cep arkadaşı",
-    h1: "Avucunda duran bir para alışkanlığı.",
-    lead: "Uzun ad Pimuko. Taşın üzerinde yaşayan Pimu. Alıştırmayı ücretsiz sayfada yaparsın. Taş seninle gelir ve az önce seçtiğin hâli taşır.",
-    note: "Burada bir eylem kaydetmek para taşımaz. Bu sitedeki hiçbir şey finansal tavsiye değildir.",
-    heroAlt: "Avuçta duran mat çakıl biçimli bir cihaz; yuvarlak ekranında Pimu var.",
-    ritualTitle: "Tek küçük eylem",
-    ritualLead: "Bu düğmeler bir alışkanlığı prova eder. Para taşımaz, bir şey satın almaz, bankayla konuşmaz.",
-    logged: "Bugün yazıldı",
-    warmth: "ısı",
-    loopTitle: "Üç sakin hareket",
-    loop: [
-      {
-        title: "Eylemi adlandır",
-        body: "Doldurduğun bir kumbara, vazgeçtiğin bir alışveriş, sonuna kadar okuduğun bir ekstre, sesli söylediğin bir amaç.",
-      },
-      {
-        title: "Sayıyı Pimu tutsun",
-        body: "Isı, geri döndüğünde birikir. Aşamalar tek seferde değil, yeniden geldiğinde değişir.",
-      },
-      {
-        title: "Taşı giydir",
-        body: "Görünümler pratikle açılır. Elindeki cihaz içindir, herkese açık bir skor tabelası için değil.",
-      },
-    ],
-    wardrobeTitle: "Sıralama değil, bir görünüm",
-    wardrobeLead:
-      "Yaka, halka, siper, kâğıt kayık. Her birinin bir ısı sayısı vardır. Pimu seçtiğini bu sayfada ve taş eskizinde giyer.",
-    carryTitle: "Evden çıkar",
-    carryLead:
-      "Taş cep ya da askı için tasarlanıyor. Yüzünde grafik yok. Kırmızı rozet yok. Küçük şeyi zaten yaptığını hatırlatan sakin bir iz.",
-    carryAlt: "Zeytin rengi bir askıya takılmış çakıl cihaz.",
-    stoneAlt: "Ekranı kapalı, soluk taşın üzerinde duran çakıl cihaz.",
-    closeTitle: "Alıştırma ücretsiz.",
-    closeLead: "Liste, taşı sonra isteyenler için. Yazılmak ücret kesmez ve bir cihaz ayırmaz.",
-  },
-  habits: {
-    jar: {
-      title: "Birazını ayırdım",
-      body: "Adı olan bir amaç için bir şey ayırdın. Nakit, kumbara ya da kendi yaptığın bir aktarım.",
-    },
-    skip: {
-      title: "Bir alışverişi geçtim",
-      body: "Bir dürtüyü fark edip geçmesine izin verdin. Para yerinde kaldı.",
-    },
-    bill: {
-      title: "Ekstreye sonuna kadar baktım",
-      body: "Bir hesap dökümünü açtın ve genellikle atladığın satırlar dahil bitirdin.",
-    },
-    goal: {
-      title: "Amacı adlandırdım",
-      body: "Paranın ne için olduğunu, bir arkadaşının tekrar edebileceği bir cümleyle söyledin.",
-    },
-  },
-  outfits: {
-    plain: { title: "Sade taş", body: "Yalnızca Pimu. Her zaman açık." },
-    collar: { title: "Yosun yaka", body: "İnce bir bant. Çoğu kişinin ilk bıraktığı hâl." },
-    ring: { title: "Kil halka", body: "Yüzün çevresinde sıcak, ince bir çember." },
-    visor: { title: "Gece siperi", body: "Geç saat işleri için koyu bir şerit." },
-    boat: { title: "Kâğıt kayık", body: "Kıyısı olan amaçlar için küçük bir kat." },
-  },
-  stages: {
-    spark: { name: "Kıvılcım", line: "Pimu henüz bir ısı izi. Bütün numara, gelmek." },
-    pebble: { name: "Çakıl", line: "Alışkanlığın artık bir ağırlığı var. Durursan hâlâ kaybolacak kadar küçük." },
-    kit: { name: "Yavru", line: "Pimu ritmi tanıyor. Görünümler önemsenmeye başlar." },
-    scout: { name: "İzci", line: "Farklı günlerde geri geldin. Ürün budur." },
-    beacon: { name: "İşaret", line: "Sayı yüksek çünkü günler eklendi. Bunun ötesinde bir ödül yok." },
-  },
-  stageUi: {
-    warmth: "ısı",
-    next: "Sonraki aşama",
-    max: "Bütün aşamalar açık",
-    wearing: "Üzerinde",
-    needs: "Gerekli",
-    owned: "Hazır",
-    on: "Taşta",
-  },
-  how: {
-    title: "Pimuko nasıl işler",
-    kicker: "Döngü",
-    h1: "Gel. Pimu fark eder.",
-    lead: "Pimuko, para alışkanlıkları için bir prova ve onları taşıyabilen bir taştır. Yatırım yapmaz, saklamaz, ürün önermez.",
-    blocks: [
-      {
-        title: "Alıştırma şimdilik tarayıcıda",
-        body: "Bu önizlemede ısı, görünüm ve listen bu cihazda kalır. İleride bir uygulama aynı fikri taşıyabilir. O uygulamanın bugün mağazada olduğunu söylemiyoruz.",
-      },
-      {
-        title: "Eylemler, senin çoktan yaptıkların",
-        body: "Doğru bir şey yazarsın: ayırdığın para, vazgeçtiğin alışveriş, bitirdiğin ekstre, adlandırdığın amaç. Pimuko bunları senin yerine yapmaz.",
-      },
-      {
-        title: "Taş, gecikmeli bir ayna",
-        body: "Tasarım niyeti sade. Görünümü alıştırmada seçersin. İlerideki cihaz onu grafik, ticker ya da azarlayan bir ses olmadan gösterir.",
-      },
-      {
-        title: "Şiddet değil, geri dönmek",
-        body: "Her eylem günde bir kez yazılır. Aynı gün ikinci dokunuş bir şey yapmaz. Aşama merdiveni geri gelenler için kuruldu.",
-      },
-    ],
-    notTitle: "Pimuko ne değildir",
-    not: [
-      "Aracı kurum, borsa, cüzdan ya da banka değildir.",
-      "Finansal, vergi ya da yatırım tavsiyesi değildir.",
-      "Menkul kıymet, jeton ya da fon alıp satan bir yer değildir.",
-      "Kimseye borçlu olduğun bir skor değildir. Isı, sen silmeden bu tarayıcıdan çıkmaz.",
-    ],
-  },
-  companion: {
-    title: "Pimu ile çalış",
-    kicker: "Ücretsiz alıştırma",
-    h1: "Pimu doğru bir şey bekliyor.",
-    lead: "Her eylemden bugün en fazla bir tane yaz. Isı aşamayı ilerletir. Görünümler açılır ve başkasını seçene kadar taş eskizinde kalır.",
-    practice: "Bugün",
-    wardrobe: "Gardırop",
-    ladder: "Aşamalar",
-    clear: "Bu alıştırmayı sil",
-    confirm: "Isıyı ve görünümü silmek için bir kez daha dokun",
-    once: "Bugün zaten yazıldı",
-    listening: "Pimu bunu tuttu.",
-  },
-  stone: {
-    title: "Pimuko taşı",
-    kicker: "Donanım, hâlâ eskiz",
-    h1: "Tek işi olan pürüzsüz bir taş.",
-    lead: "Taş, bilerek cepte kaybedebileceğin parça. Bu önizlemeden kargolanmıyor. Bu notlar tuttuğumuz tasarım, onaylı bir şartname değil.",
-    alt: "Soluk kireçtaşında, ekranı kapalı mat çakıl cihaz; yanında kil rengi bir kumaş ilmek.",
-    heroAlt: "Avuçtaki çakıl cihazın yakın planı.",
-    intentTitle: "Tasarım niyeti",
-    intent: [
-      { title: "Avuç ölçeği", body: "Bir dere taşının boyu ve sessizliği. Klavye yok. Tek yuvarlak yüz." },
-      { title: "Mat kabuk", body: "Masanın öbür ucundan bağırmayan, seramiği andıran bir gövde." },
-      { title: "Bir ilmek", body: "Askıda durabilsin diye kısa bir kumaş ilmek. Takıya dönüşmeden." },
-      { title: "Ödünç bir hâl", body: "Yüz, çoktan seçtiğin görünümdeki Pimu’yu gösterir. Yenisini uydurmaz." },
-      { title: "Azarlayan ses yok", body: "Seni tersleyen bir hoparlör yok. Görmezden gelirsen taş olarak kalır." },
-      { title: "Piyasa yüzü yok", body: "Cihazda fiyat, mum grafik ya da ticker yok. Mesele alışkanlık." },
-    ],
-    caveat: "Malzeme, pil, radyo ve fiyat belirli değil. Liste bir seri numarası ayırmaz.",
-  },
-  reserve: {
-    title: "Pimuko listesi",
-    kicker: "Bugün ücret yok",
-    h1: "Haber için yer ayır, cihaz için değil.",
-    lead: "Bir ad ve e-posta bırak. Bu tarayıcıda kalırlar. Bu önizleme mektup göndermez, kart almaz, stok tutmaz.",
-    name: "Ad",
-    email: "E-posta",
-    city: "Şehir",
-    note: "Taş sana neyi hatırlatsın?",
-    submit: "Yerimi bu cihazda tut",
-    invalid: "Bir ad ve gerçek bir e-posta yaz.",
-    saved: "Notun burada duruyor.",
-    code: "Referans",
-    again: "Notu güncelle",
-    faqTitle: "Yazmadan önce",
-    faq: [
-      {
-        q: "Ücret kesilecek mi?",
-        a: "Hayır. Bu önizlemede ödeme yok. İleride bir fiyat koyarsak, reddedebileceğin ayrı bir adım olur.",
-      },
-      {
-        q: "Bir cihaz ayırdım mı?",
-        a: "Hayır. Kod, notunun durduğunu görmen için yerel bir referans. Makbuz değildir, bir partide yer değildir.",
-      },
-      {
-        q: "Form nereye gidiyor?",
-        a: "Hiçbir yere. Ad, e-posta, şehir ve not bu tarayıcının yerel deposunda kalır. Site verisini silmek listeyi de siler.",
-      },
-      {
-        q: "Bu, başka bir cep arkadaşıyla aynı ürün mü?",
-        a: "Hayır. Pimuko kendi alışkanlık stüdyosudur. Başkasının aracını satmayız, saklamayız, önermeyiz.",
-      },
-    ],
-  },
-  journal: {
-    title: "Pimuko günlüğü",
-    kicker: "Stüdyo notları",
-    h1: "Küçük para üzerine kısa sayfalar.",
-    lead: "Getiri vaat eden tüyo değil, deneme. Oku, sonra yalnızca gerçekten yaptığın şeyi yaz.",
-    minutes: "dk",
-    missing: "Bu sayfa günlükte yok.",
-    back: "Bütün notlar",
-    posts: [
-      {
-        slug: "finish-the-bill",
-        title: "Ekstreye sonuna kadar bak",
-        dek: "Çoğu ekstre göz gezdirilsin diye dizilir. Alışkanlık, birini bitirmektir.",
-        minutes: "4",
-        paragraphs: [
-          "Ekstre, sonu daha küçük puntoyla basılmış bir hikâyedir. Ücretler, iadeler, tanımadığın satır. Pimu bunu okumaz. Sen okursun.",
-          "Alıştırma tek bir bitmiş okuma ister. Hesap tablosu değil. Yeni bir bütçe dini değil. Bakmak istemediğin bir günde, bir belge, baştan sona.",
-          "Hata bulursan kazanç, bulmuş olmandır. Hiçbir şey bulmazsan kazanç, bakmış olmandır. Isı yalnızca bakışın gerçekleştiğine dair bir izdir.",
-          "Pimuko hangi ekstreyi, hangi kurumu ya da neyi itiraz edeceğini söylemez. O yargı sende kalır.",
-        ],
-      },
-      {
-        slug: "skipping-is-a-deposit",
-        title: "Vazgeçmek bir birikimdir",
-        dek: "Harcamadığın para bir kişilik değildir. Zaman damgalı bir karardır.",
-        minutes: "3",
-        paragraphs: [
-          "İnsanlar vazgeçilen alışverişi bir eksik sayar. Stüdyo onu, adlandırdığın yere çoktan yapılmış bir birikim sayar.",
-          "Kendini kutlamadan önce amacı adlandır. “Almadım” eksik bir cümledir. “Mayıs yolculuğu açık kalsın diye bıraktım” Pimu’nun tutabileceği bir cümledir.",
-          "Taş, var olduğunda alkışlamamalı. Daha önce seçtiğin bir görünüm yeterince yanıttır.",
-        ],
-      },
-      {
-        slug: "not-a-scoreboard",
-        title: "Taş bir skor tabelası değil",
-        dek: "Seni utandıran bir sayaç çekmecede kalır. Buna karşı tasarlıyoruz.",
-        minutes: "5",
-        paragraphs: [
-          "Birçok para uygulaması, herkese açık kırılan bir seri ister. Pimuko’nun ısısı seyirci istemez. En yüksek aşama bile yalnızca geri döndüğün günlerin sayısıdır.",
-          "Görünümler rütbenin tersidir. Kıyafettir. Kâğıt kayığı, bir yabancıyı geçtiğin için değil, amacın bir kıyısı olduğu için giyersin.",
-          "Bir sayı borç gibi hissettirmeye başlarsa alıştırmayı sil. Düğme bilerek Pimu sayfasında. Sıfırlamana izin vermeyen bir alışkanlık aracı tuzaktır.",
-          "Yapmadığın bir alışkanlığı oynamaktansa sekmeyi kapatmanı yeğleriz.",
-        ],
-      },
-    ],
-  },
-  privacy: {
-    title: "Pimuko gizlilik",
-    h1: "Bu önizlemede gizlilik",
-    updated: "27 Aralık 2026",
-    sections: [
-      {
-        title: "Bu metin kimi anlatır",
-        body: [
-          "Bu not, şu an kullandığın Pimuko önizlemesini kapsar: alıştırma, günlük ve cihazındaki liste. pimuko.xyz ve bu stüdyo önizlemesi için yazıldı.",
-        ],
-      },
-      {
-        title: "Cihazında kalanlar",
-        body: [
-          "Dil, ısı, seçtiğin görünüm, bugün yazdığın eylemler, depolama notunu kapatıp kapatmadığın ve liste formu (ad, e-posta, şehir, not, referans kodu) pimuko-v1 anahtarıyla yerel depoda durur.",
-          "Bu önizleme o bilgiyi bir sunucuya göndermez. Başka bir tarayıcı ya da telefonda alıştırma baştan başlar.",
-        ],
-      },
-      {
-        title: "Burada yapmadıklarımız",
-        body: [
-          "Reklam ağı yok. Analiz betiği yok. Kişisel bilgi satışı yok. Hesap sistemi yok. Liste formu iletilmez.",
-          "Nota sır, tam hesap numarası ya da kimlik numarası yazma. Alan bir alışkanlık cümlesidir, kasa değil.",
-        ],
-      },
-      {
-        title: "Çerezler",
-        body: [
-          "Bu önizleme reklam ya da analiz çerezi koymaz. Alıştırmayı tarayıcının kendi deposu tutar. Tarayıcı ayarlarından silebilirsin. Bu, ısıyı, görünümleri ve liste notunu birlikte siler.",
-        ],
-      },
-      {
-        title: "Çocuklar",
-        body: ["Pimuko çocuklara yönelik değildir. Listeye bir çocuğun adını ya da iletişimini yazma."],
-      },
-      {
-        title: "Değişiklikler",
-        body: [
-          "İleride bir sürüm listeyi gerçek bir posta kutusuna gönderir ya da ödeme eklerse, bu sayfa önce değişir ve form, bir şey göndermeden önce bunu söyler.",
-        ],
-      },
-    ],
-  },
-  terms: {
-    title: "Pimuko koşulları",
-    h1: "Bu önizlemenin koşulları",
-    updated: "27 Aralık 2026",
-    sections: [
-      {
-        title: "Satış değil, önizleme",
-        body: [
-          "Bu sitedeki Pimuko bir stüdyo önizlemesidir. Listeye yazılmak sipariş, ön sipariş, kapora ya da donanım teslim sözleşmesi değildir.",
-        ],
-      },
-      {
-        title: "Finansal hizmet yok",
-        body: [
-          "Resilia ve Pimuko paranı tutmaz, işlem yapmaz, menkul kıymet, jeton, fon ya da kredi önermez. Alıştırma düğmeleri senin iddia ettiğin bir hikâyeyi kaydeder. Doğrulamaz.",
-          "Para kararların senin sorumluluğundadır. Tavsiye gerekiyorsa ülkendeki yetkin bir kişiye sor, bir taşa değil.",
-        ],
-      },
-      {
-        title: "Senin içeriğin",
-        body: [
-          "Yazdığın not yerelde kalır. Başkasının özel bilgisini oraya koymamak senin sorumluluğundadır.",
-        ],
-      },
-      {
-        title: "Bizim içeriğimiz",
-        body: [
-          "Pimuko adı, Pimu, yazılar ve bu önizlemedeki fotoğraflar stüdyoya aittir. Lütfen siteyi kopyalayıp adını değiştirmeyin.",
-        ],
-      },
-      {
-        title: "Garanti yok",
-        body: [
-          "Önizleme olduğu gibi sunulur. Aşamalar, metin ve donanım eskizi değişebilir ya da kalkabilir. Sevkiyat tarihi, fiyat ya da kesintisiz erişim sözü vermeyiz.",
-        ],
-      },
-    ],
-  },
-  missing: {
-    title: "Bulunamadı — Pimuko",
-    h1: "Bu sayfa taşta yok.",
-    lead: "Bağlantı eski olabilir. Alıştırma ve günlük duruyor.",
-    home: "Ana sayfa",
-  },
-};
-
-export const dict: Record<Lang, Dictionary> = { en, tr };
+export const copy = en;

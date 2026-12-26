@@ -26,7 +26,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: () => (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

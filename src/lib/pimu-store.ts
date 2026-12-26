@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type Lang = "en" | "tr";
-
 export const HABITS = [
   { id: "jar", points: 12 },
   { id: "skip", points: 8 },
@@ -41,13 +39,11 @@ export type ReserveEntry = {
 };
 
 type State = {
-  lang: Lang;
   points: number;
   outfit: OutfitId;
   doneOn: Partial<Record<HabitId, string>>;
   cookiesSeen: boolean;
   reserve: ReserveEntry | null;
-  setLang: (lang: Lang) => void;
   logHabit: (id: HabitId) => boolean;
   setOutfit: (id: OutfitId) => boolean;
   dismissCookies: () => void;
@@ -83,13 +79,11 @@ function code() {
 export const usePimu = create<State>()(
   persist(
     (set, get) => ({
-      lang: "tr",
       points: 0,
       outfit: "plain",
       doneOn: {},
       cookiesSeen: false,
       reserve: null,
-      setLang: (lang) => set({ lang }),
       logHabit: (id) => {
         const habit = HABITS.find((item) => item.id === id);
         if (!habit) return false;
