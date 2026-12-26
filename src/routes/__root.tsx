@@ -4,8 +4,7 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Pimuko";
-const FONT =
-  "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap";
+const FONT = "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -15,22 +14,22 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Pimuko is a pet with four sizes. One play a day grows it. Snack and nap do not. The short mark is PIMU.",
+        content: "Pimuko is a pocket pet. Play once a day and Pimu grows. Snack is not required. No coin, no device.",
       },
       { name: "theme-color", content: "#000000" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: FONT },
-      { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
   component: () => (
-    <html lang="en" className="antialiased" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
