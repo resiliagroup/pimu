@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Pimu">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Pimuko">
   <rect width="32" height="32" rx="7" fill="#000000"/>
-  <ellipse cx="16" cy="17.6" rx="10" ry="9" fill="#6E3BFF"/>
-  <ellipse cx="16" cy="17.6" rx="10" ry="9" fill="none" stroke="#CCFF00" stroke-width="1.7"/>
-  <circle cx="12.2" cy="16.2" r="2.2" fill="#FFFFFF"/>
-  <circle cx="19.8" cy="16.2" r="2.2" fill="#FFFFFF"/>
+  <ellipse cx="16" cy="17.6" rx="9.2" ry="8.2" fill="#7B6CFF"/>
+  <ellipse cx="16" cy="17.6" rx="9.2" ry="8.2" fill="none" stroke="#CCFF00" stroke-width="1.6"/>
+  <ellipse cx="12.6" cy="16.5" rx="1.7" ry="2.15" fill="#FFFFFF"/>
+  <ellipse cx="19.4" cy="16.5" rx="1.7" ry="2.15" fill="#FFFFFF"/>
 </svg>
