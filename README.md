@@ -1,7 +1,10 @@
 # Pimuko
 
-Pocket companion for money habits. Pimu is the short name.
+One page, one character. Pimu keeps shiny pebbles in its cheeks; you earn it one by doing a small, sensible thing with your money.
 
-This studio preview is original to Pimuko. The practice, the list, and the journal stay in the browser. It is not a bank, a broker, or a copy of another product.
+- `src/routes/index.tsx` is the page. `src/routes/$.tsx` sends old links home.
+- `src/components/pimu.tsx` draws Pimu from numbers: cheek fullness, mood, outfit.
+- `src/lib/pimu-store.ts` holds the rules: four actions a day, five stages, five outfits. State stays in the visitor's browser.
+- `public/pimu/` has the icon and the sticker pack.
 
-Intended home: [pimuko.xyz](https://pimuko.xyz)
+Live at [pimuko.xyz](https://www.pimuko.xyz)
