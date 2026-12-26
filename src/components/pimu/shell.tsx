@@ -24,7 +24,7 @@ export function Shell({
       <header className="sticky top-0 z-20 border-b border-line bg-bg">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
           <Link to="/" className="inline-flex min-h-11 items-center font-semibold tracking-tight">
-            Pimu{crumb ? ` › ${crumb}` : ""}
+            Pimuko{crumb ? ` › ${crumb}` : ""}
           </Link>
           <nav className="flex flex-wrap gap-1">
             {LINKS.map((item) => {

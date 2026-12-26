@@ -6,7 +6,7 @@ import { STAGE_NAME, stageOf, usePimu } from "@/lib/pimu";
 
 export const Route = createFileRoute("/book")({
   component: BookPage,
-  head: () => ({ meta: [{ title: "Book · Pimu" }] }),
+  head: () => ({ meta: [{ title: "Book · Pimuko" }] }),
 });
 
 function BookPage() {

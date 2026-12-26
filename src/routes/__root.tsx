@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Pimu";
+const APP_NAME = "Pimuko";
 const FONT =
   "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap";
 
@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Pimu is a pet with four sizes. One play a day grows it. Snack and nap do not.",
+        content: "Pimuko is a pet with four sizes. One play a day grows it. Snack and nap do not. The short mark is PIMU.",
       },
       { name: "theme-color", content: "#000000" },
     ],

@@ -39,7 +39,7 @@ function emptyMood(): Mood {
 function normalize(raw: Partial<Pimu>): Pimu {
   return {
     id: raw.id ?? crypto.randomUUID(),
-    name: raw.name ?? "pimu",
+    name: raw.name ?? "pimuko",
     born: raw.born ?? "",
     stamps: raw.stamps ?? [],
     snackDay: raw.snackDay ?? "",

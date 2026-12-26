@@ -8,8 +8,8 @@ export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
     meta: [
-      { title: "Pimu" },
-      { name: "description", content: "A small pet. One play a day. It grows four sizes and then it stops." },
+      { title: "Pimuko" },
+      { name: "description", content: "Pimuko is a small pet. One play a day. PIMU is the short mark." },
     ],
   }),
 });
@@ -28,7 +28,7 @@ function Home() {
   return (
     <Shell>
       <div className="grid gap-3 lg:grid-cols-[0.8fr_1.2fr]">
-        <Window title="Pimu">
+        <Window title="Pet">
           <Blob stage={stage} compact />
         </Window>
         <Window title="One play a day">
@@ -37,7 +37,7 @@ function Home() {
           <p className="mt-3 max-w-md leading-relaxed text-muted">
             {pet
               ? `${pet.name} is ${STAGE_NAME[stage]}. The desk is play, care, mood, trail, and sizes.`
-              : "Hatch a Pimu. Play once. It grows. Snack and nap do not. A bigger bag cannot skip a day."}
+              : "Hatch a Pimuko. Play once. It grows. Snack and nap do not. A bigger bag cannot skip a day."}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {pet ? (

@@ -6,7 +6,7 @@ import { usePimu } from "@/lib/pimu";
 
 export const Route = createFileRoute("/hatch")({
   component: HatchPage,
-  head: () => ({ meta: [{ title: "New pet · Pimu" }] }),
+  head: () => ({ meta: [{ title: "New pet · Pimuko" }] }),
 });
 
 function HatchPage() {

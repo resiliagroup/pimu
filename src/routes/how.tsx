@@ -3,7 +3,7 @@ import { Shell, Window } from "@/components/pimu/shell";
 
 export const Route = createFileRoute("/how")({
   component: HowPage,
-  head: () => ({ meta: [{ title: "How · Pimu" }] }),
+  head: () => ({ meta: [{ title: "How · Pimuko" }] }),
 });
 
 const STEPS = [
@@ -16,7 +16,7 @@ const STEPS = [
 function HowPage() {
   return (
     <Shell crumb="how">
-      <h1 className="mb-4 text-4xl font-semibold">How a Pimu grows</h1>
+      <h1 className="mb-4 text-4xl font-semibold">How a Pimuko grows</h1>
       <div className="grid gap-3 md:grid-cols-2">
         {STEPS.map(([title, body], index) => (
           <Window key={title} title={`0${index + 1}`}>

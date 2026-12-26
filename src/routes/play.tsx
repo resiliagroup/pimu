@@ -6,7 +6,7 @@ import { STAGE_NAME, activePet, patternFor, stageOf, todayKey, usePimu, type Pim
 
 export const Route = createFileRoute("/play")({
   component: PlayPage,
-  head: () => ({ meta: [{ title: "Play · Pimu" }] }),
+  head: () => ({ meta: [{ title: "Play · Pimuko" }] }),
 });
 
 type Tab = "desk" | "today" | "care" | "mood" | "trail" | "sizes";
@@ -69,7 +69,7 @@ function PlayPage() {
   if (!ready) {
     return (
       <Shell>
-        <p className="text-muted">Looking for your Pimu.</p>
+        <p className="text-muted">Looking for your Pimuko.</p>
       </Shell>
     );
   }
@@ -77,7 +77,7 @@ function PlayPage() {
     return (
       <Shell>
         <Window title="Play">
-          <p>No Pimu on the desk.</p>
+          <p>No Pimuko on the desk.</p>
           <Link to="/hatch" className="mt-4 inline-flex min-h-11 items-center bg-neon px-5 font-medium text-neon-ink">
             New pet
           </Link>
