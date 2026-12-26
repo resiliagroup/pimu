@@ -1,23 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { dict } from "@/lib/content";
-import { usePimu, type Lang } from "@/lib/pimu-store";
+import { copy } from "@/lib/content";
+import { usePimu } from "@/lib/pimu-store";
 
 const links = [
   { to: "/how", key: "how" },
   { to: "/companion", key: "companion" },
   { to: "/stone", key: "stone" },
   { to: "/journal", key: "journal" },
+  { to: "/community", key: "community" },
 ] as const;
 
 export function SiteFrame({ title, children }: { title: string; children: ReactNode }) {
-  const lang = usePimu((s) => s.lang);
-  const setLang = usePimu((s) => s.setLang);
   const cookiesSeen = usePimu((s) => s.cookiesSeen);
   const dismissCookies = usePimu((s) => s.dismissCookies);
   const [open, setOpen] = useState(false);
-  const t = dict[lang];
+  const t = copy;
 
   useEffect(() => {
     void usePimu.persist.rehydrate();
@@ -25,8 +24,7 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
 
   useEffect(() => {
     document.title = title;
-    document.documentElement.lang = lang;
-  }, [title, lang]);
+  }, [title]);
 
   useEffect(() => {
     setOpen(false);
@@ -38,7 +36,7 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
       >
-        {lang === "tr" ? "İçeriğe geç" : "Skip to content"}
+        Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="wrap flex h-16 items-center justify-between gap-3">
@@ -59,7 +57,6 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <LangSwitch lang={lang} setLang={setLang} />
             <Link
               to="/reserve"
               className="hidden h-11 items-center rounded-full bg-moss px-4 text-sm text-paper hover:bg-ink md:inline-flex"
@@ -112,6 +109,9 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
             <Link to="/journal" className="hover:text-moss">
               {t.footer.journal}
             </Link>
+            <Link to="/community" className="hover:text-moss">
+              {t.nav.community}
+            </Link>
             <p className="text-muted">{t.footer.studio}</p>
           </div>
         </div>
@@ -139,29 +139,6 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
   );
 }
 
-function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
-  return (
-    <div className="flex h-11 items-center rounded-full border border-line p-1 text-sm" role="group" aria-label="Language">
-      {(["tr", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          aria-pressed={lang === code}
-          className={
-            lang === code
-              ? "h-9 rounded-full bg-ink px-3 text-paper"
-              : "h-9 rounded-full px-3 text-muted"
-          }
-          onClick={() => setLang(code)}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function useCopy() {
-  const lang = usePimu((s) => s.lang);
-  return dict[lang];
+  return copy;
 }
