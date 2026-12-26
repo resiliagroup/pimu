@@ -1,91 +1,71 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-const LINKS = [
-  { to: "/play", label: "Play" },
-  { to: "/hatch", label: "New pet" },
-  { to: "/book", label: "Book" },
-  { to: "/how", label: "How" },
-  { to: "/about", label: "About" },
+const NAV = [
+  { to: "/", label: "Home" },
+  { to: "/app", label: "App" },
+  { to: "/roadmap", label: "Roadmap" },
+  { to: "/docs", label: "Docs" },
 ] as const;
 
 const FOOT = [
-  { to: "/app", label: "App" },
-  { to: "/docs", label: "Docs" },
-  { to: "/roadmap", label: "Roadmap" },
+  { to: "/firmware", label: "Rules" },
+  { to: "/brand", label: "Brand" },
   { to: "/privacy", label: "Privacy" },
+  { to: "/terms", label: "Terms" },
   { to: "/credits", label: "Credits" },
+  { to: "/delete-account", label: "Clear pet" },
 ] as const;
 
-export function Shell({
-  children,
-  crumb,
-  extra,
-}: {
-  children: ReactNode;
-  crumb?: string;
-  extra?: ReactNode;
-}) {
+export function Shell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
+    <div className="min-h-screen bg-bg text-fg">
       <header className="sticky top-0 z-20 border-b border-line bg-bg">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
-          <Link to="/" className="inline-flex min-h-11 items-center font-semibold tracking-tight">
-            Pimuko{crumb ? ` › ${crumb}` : ""}
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <Link to="/" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
+            Pimuko<span className="text-neon">.</span>
           </Link>
           <nav className="flex flex-wrap gap-1">
-            {LINKS.map((item) => {
-              const on = path === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`inline-flex min-h-11 items-center px-3 text-sm ${
-                    on ? "bg-neon text-neon-ink" : "text-muted hover:text-fg"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            {NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`inline-flex min-h-11 items-center px-3 text-sm ${path === item.to ? "text-neon" : "text-muted"}`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-          {extra ? <div className="ml-auto">{extra}</div> : null}
+          <div className="ml-auto flex gap-2">
+            <Link to="/app" className="inline-flex min-h-11 items-center bg-neon px-4 text-sm font-medium text-neon-ink">
+              Play
+            </Link>
+            <Link to="/pre-order" className="inline-flex min-h-11 items-center border border-line px-4 text-sm">
+              Hatch
+            </Link>
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
       <footer className="border-t border-line">
-        <nav aria-label="More" className="mx-auto flex max-w-5xl flex-wrap gap-1 px-1 py-2">
-          {FOOT.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`inline-flex min-h-11 items-center px-3 text-sm ${path === item.to ? "text-neon" : "text-muted hover:text-fg"}`}
-            >
-              {item.label}
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-muted">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            {FOOT.map((item) => (
+              <Link key={item.to} to={item.to} className="inline-flex min-h-11 items-center">
+                {item.label}
+              </Link>
+            ))}
+            <Link to="/hack" className="inline-flex min-h-11 items-center text-neon">
+              Hack it
             </Link>
-          ))}
-        </nav>
+          </div>
+          <p className="max-w-xl leading-relaxed">
+            Not financial advice. Pimuko is not a broker. A Pimu stays in this browser. Nothing here is a share, a
+            device, or a payment.
+          </p>
+        </div>
       </footer>
     </div>
-  );
-}
-
-export function Window({
-  title,
-  children,
-  hot = false,
-}: {
-  title: string;
-  children: ReactNode;
-  hot?: boolean;
-}) {
-  return (
-    <section className={`border bg-bg ${hot ? "border-neon" : "border-line"}`}>
-      <h2 className="border-b border-line bg-surface px-3 py-2 text-xs tracking-[0.16em] text-muted uppercase">
-        {title}
-      </h2>
-      <div className="p-4">{children}</div>
-    </section>
   );
 }

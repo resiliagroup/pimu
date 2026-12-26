@@ -1,10 +1,6 @@
 # Pimuko
 
-A four-size pet. One play a day grows it. Snack and nap only change its mood.
-
-The name is Pimuko. The short mark is PIMU. It is not launched. PIM is a different coin.
-
-Not a film, a bank, or Robinhood.
+A pocket pet. The short name is Pimu. One play a day grows it. There is no device and no coin on this site.
 
 ## What is here
 

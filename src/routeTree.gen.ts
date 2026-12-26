@@ -10,25 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/app'
-import { Route as BookRouteImport } from './routes/book'
+import { Route as BrandRouteImport } from './routes/brand'
 import { Route as CreditsRouteImport } from './routes/credits'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DocsRouteImport } from './routes/docs'
-import { Route as HatchRouteImport } from './routes/hatch'
-import { Route as HowRouteImport } from './routes/how'
-import { Route as PlayRouteImport } from './routes/play'
+import { Route as FirmwareRouteImport } from './routes/firmware'
+import { Route as HackRouteImport } from './routes/hack'
+import { Route as PreOrderRouteImport } from './routes/pre-order'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ThankYouRouteImport } from './routes/thank-you'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -36,9 +33,9 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
+const BrandRoute = BrandRouteImport.update({
+  id: '/brand',
+  path: '/brand',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreditsRoute = CreditsRouteImport.update({
@@ -46,24 +43,29 @@ const CreditsRoute = CreditsRouteImport.update({
   path: '/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HatchRoute = HatchRouteImport.update({
-  id: '/hatch',
-  path: '/hatch',
+const FirmwareRoute = FirmwareRouteImport.update({
+  id: '/firmware',
+  path: '/firmware',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HowRoute = HowRouteImport.update({
-  id: '/how',
-  path: '/how',
+const HackRoute = HackRouteImport.update({
+  id: '/hack',
+  path: '/hack',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlayRoute = PlayRouteImport.update({
-  id: '/play',
-  path: '/play',
+const PreOrderRoute = PreOrderRouteImport.update({
+  id: '/pre-order',
+  path: '/pre-order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -76,101 +78,125 @@ const RoadmapRoute = RoadmapRouteImport.update({
   path: '/roadmap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThankYouRoute = ThankYouRouteImport.update({
+  id: '/thank-you',
+  path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/app': typeof AppRoute
-  '/book': typeof BookRoute
+  '/brand': typeof BrandRoute
   '/credits': typeof CreditsRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/docs': typeof DocsRoute
-  '/hatch': typeof HatchRoute
-  '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/firmware': typeof FirmwareRoute
+  '/hack': typeof HackRoute
+  '/pre-order': typeof PreOrderRoute
   '/privacy': typeof PrivacyRoute
   '/roadmap': typeof RoadmapRoute
+  '/terms': typeof TermsRoute
+  '/thank-you': typeof ThankYouRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/app': typeof AppRoute
-  '/book': typeof BookRoute
+  '/brand': typeof BrandRoute
   '/credits': typeof CreditsRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/docs': typeof DocsRoute
-  '/hatch': typeof HatchRoute
-  '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/firmware': typeof FirmwareRoute
+  '/hack': typeof HackRoute
+  '/pre-order': typeof PreOrderRoute
   '/privacy': typeof PrivacyRoute
   '/roadmap': typeof RoadmapRoute
+  '/terms': typeof TermsRoute
+  '/thank-you': typeof ThankYouRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/app': typeof AppRoute
-  '/book': typeof BookRoute
+  '/brand': typeof BrandRoute
   '/credits': typeof CreditsRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/docs': typeof DocsRoute
-  '/hatch': typeof HatchRoute
-  '/how': typeof HowRoute
-  '/play': typeof PlayRoute
+  '/firmware': typeof FirmwareRoute
+  '/hack': typeof HackRoute
+  '/pre-order': typeof PreOrderRoute
   '/privacy': typeof PrivacyRoute
   '/roadmap': typeof RoadmapRoute
+  '/terms': typeof TermsRoute
+  '/thank-you': typeof ThankYouRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
     | '/app'
-    | '/book'
+    | '/brand'
     | '/credits'
+    | '/delete-account'
     | '/docs'
-    | '/hatch'
-    | '/how'
-    | '/play'
+    | '/firmware'
+    | '/hack'
+    | '/pre-order'
     | '/privacy'
     | '/roadmap'
+    | '/terms'
+    | '/thank-you'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/app'
-    | '/book'
+    | '/brand'
     | '/credits'
+    | '/delete-account'
     | '/docs'
-    | '/hatch'
-    | '/how'
-    | '/play'
+    | '/firmware'
+    | '/hack'
+    | '/pre-order'
     | '/privacy'
     | '/roadmap'
+    | '/terms'
+    | '/thank-you'
   id:
     | '__root__'
     | '/'
-    | '/about'
     | '/app'
-    | '/book'
+    | '/brand'
     | '/credits'
+    | '/delete-account'
     | '/docs'
-    | '/hatch'
-    | '/how'
-    | '/play'
+    | '/firmware'
+    | '/hack'
+    | '/pre-order'
     | '/privacy'
     | '/roadmap'
+    | '/terms'
+    | '/thank-you'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
   AppRoute: typeof AppRoute
-  BookRoute: typeof BookRoute
+  BrandRoute: typeof BrandRoute
   CreditsRoute: typeof CreditsRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DocsRoute: typeof DocsRoute
-  HatchRoute: typeof HatchRoute
-  HowRoute: typeof HowRoute
-  PlayRoute: typeof PlayRoute
+  FirmwareRoute: typeof FirmwareRoute
+  HackRoute: typeof HackRoute
+  PreOrderRoute: typeof PreOrderRoute
   PrivacyRoute: typeof PrivacyRoute
   RoadmapRoute: typeof RoadmapRoute
+  TermsRoute: typeof TermsRoute
+  ThankYouRoute: typeof ThankYouRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -182,13 +208,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app': {
       id: '/app'
       path: '/app'
@@ -196,11 +215,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
+    '/brand': {
+      id: '/brand'
+      path: '/brand'
+      fullPath: '/brand'
+      preLoaderRoute: typeof BrandRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/credits': {
@@ -210,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs': {
       id: '/docs'
       path: '/docs'
@@ -217,25 +243,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hatch': {
-      id: '/hatch'
-      path: '/hatch'
-      fullPath: '/hatch'
-      preLoaderRoute: typeof HatchRouteImport
+    '/firmware': {
+      id: '/firmware'
+      path: '/firmware'
+      fullPath: '/firmware'
+      preLoaderRoute: typeof FirmwareRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/how': {
-      id: '/how'
-      path: '/how'
-      fullPath: '/how'
-      preLoaderRoute: typeof HowRouteImport
+    '/hack': {
+      id: '/hack'
+      path: '/hack'
+      fullPath: '/hack'
+      preLoaderRoute: typeof HackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/play': {
-      id: '/play'
-      path: '/play'
-      fullPath: '/play'
-      preLoaderRoute: typeof PlayRouteImport
+    '/pre-order': {
+      id: '/pre-order'
+      path: '/pre-order'
+      fullPath: '/pre-order'
+      preLoaderRoute: typeof PreOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -252,21 +278,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoadmapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/thank-you': {
+      id: '/thank-you'
+      path: '/thank-you'
+      fullPath: '/thank-you'
+      preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
   AppRoute: AppRoute,
-  BookRoute: BookRoute,
+  BrandRoute: BrandRoute,
   CreditsRoute: CreditsRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DocsRoute: DocsRoute,
-  HatchRoute: HatchRoute,
-  HowRoute: HowRoute,
-  PlayRoute: PlayRoute,
+  FirmwareRoute: FirmwareRoute,
+  HackRoute: HackRoute,
+  PreOrderRoute: PreOrderRoute,
   PrivacyRoute: PrivacyRoute,
   RoadmapRoute: RoadmapRoute,
+  TermsRoute: TermsRoute,
+  ThankYouRoute: ThankYouRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
