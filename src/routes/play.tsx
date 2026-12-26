@@ -1,15 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Blob } from "@/components/pimu/blob";
-import { Panel, Shell } from "@/components/pimu/shell";
-import { STAGE_NAME, activePet, patternFor, stageOf, todayKey, usePimu } from "@/lib/pimu";
+import { Shell, Window } from "@/components/pimu/shell";
+import { STAGE_NAME, activePet, patternFor, stageOf, todayKey, usePimu, type Pimu } from "@/lib/pimu";
 
 export const Route = createFileRoute("/play")({
   component: PlayPage,
   head: () => ({ meta: [{ title: "Play · Pimu" }] }),
 });
 
-type Tab = "today" | "sizes" | "log";
+type Tab = "desk" | "today" | "care" | "mood" | "trail" | "sizes";
+
+const TABS: { id: Tab; label: string; extra: boolean }[] = [
+  { id: "desk", label: "Desk", extra: false },
+  { id: "today", label: "Today", extra: false },
+  { id: "care", label: "Care", extra: false },
+  { id: "mood", label: "Mood", extra: true },
+  { id: "trail", label: "Trail", extra: true },
+  { id: "sizes", label: "Sizes", extra: false },
+];
 
 function PlayPage() {
   const ready = usePimu((s) => s.ready);
@@ -19,7 +28,8 @@ function PlayPage() {
   const stamp = usePimu((s) => s.stamp);
   const snack = usePimu((s) => s.snack);
   const nap = usePimu((s) => s.nap);
-  const [tab, setTab] = useState<Tab>("today");
+  const [tab, setTab] = useState<Tab>("desk");
+  const [extra, setExtra] = useState(true);
   const [note, setNote] = useState("");
   const [step, setStep] = useState(0);
   const [watch, setWatch] = useState(0);
@@ -32,7 +42,15 @@ function PlayPage() {
     hydrate();
   }, [hydrate]);
 
+  const pet = ready ? activePet(pets, activeId) : null;
+  const doneToday = pet ? pet.stamps.includes(day) || pet.playDay === day : false;
+  const ripe = pet ? pet.stamps.length >= 3 : false;
+
   useEffect(() => {
+    if (!pet || doneToday || ripe) {
+      setShowing(false);
+      return;
+    }
     setShowing(true);
     setReveal(0);
     let frame = 0;
@@ -46,9 +64,8 @@ function PlayPage() {
       setReveal(frame);
     }, 520);
     return () => window.clearInterval(timer);
-  }, [day, watch]);
+  }, [day, watch, pet?.id, doneToday, ripe]);
 
-  const pet = ready ? activePet(pets, activeId) : null;
   if (!ready) {
     return (
       <Shell>
@@ -59,21 +76,18 @@ function PlayPage() {
   if (!pet) {
     return (
       <Shell>
-        <Panel title="Play">
-          <p>No Pimu yet.</p>
-          <Link to="/hatch" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-neon px-5 font-medium text-neon-ink">
-            Hatch one
+        <Window title="Play">
+          <p>No Pimu on the desk.</p>
+          <Link to="/hatch" className="mt-4 inline-flex min-h-11 items-center bg-neon px-5 font-medium text-neon-ink">
+            New pet
           </Link>
-        </Panel>
+        </Window>
       </Shell>
     );
   }
 
-  const stage = stageOf(pet);
-  const doneToday = pet.stamps.includes(day);
-
   function tap(pad: number) {
-    if (showing || doneToday) return;
+    if (!pet || showing || doneToday || ripe) return;
     if (pad !== pattern[step]) {
       setStep(0);
       setNote("Miss. Watch again.");
@@ -82,7 +96,7 @@ function PlayPage() {
     }
     if (step === 2) {
       const result = stamp(day);
-      setNote(result === "grown" ? "It grew." : "Already grew today.");
+      setNote(result === "grown" ? "It grew one size." : result === "ripe" ? "Ripe. No fifth size." : "Already played today.");
       setStep(0);
       return;
     }
@@ -90,111 +104,278 @@ function PlayPage() {
     setNote("");
   }
 
+  function doSnack() {
+    const result = snack(day);
+    setNote(result === "already" ? "Already snacked." : "Yum. It did not grow.");
+  }
+
+  function doNap() {
+    const result = nap(day);
+    setNote(result === "already" ? "Already napped." : "Zzz. It did not grow.");
+  }
+
+  const stage = stageOf(pet);
+  const speech =
+    note ||
+    (ripe
+      ? "Ripe. Four sizes. I stop here."
+      : doneToday
+        ? "This day is stamped. Snack and nap do not grow me."
+        : showing
+          ? "Watch the three lights."
+          : "Tap them in the same order.");
+
+  const panels = {
+    today: (
+      <TodayPanel
+        pet={pet}
+        showing={showing}
+        doneToday={doneToday}
+        ripe={ripe}
+        reveal={reveal}
+        pattern={pattern}
+        onTap={tap}
+      />
+    ),
+    care: <CarePanel pet={pet} day={day} onSnack={doSnack} onNap={doNap} />,
+    mood: <MoodPanel pet={pet} />,
+    trail: <TrailPanel pet={pet} />,
+    sizes: <SizesPanel stage={stage} ripe={ripe} />,
+  };
+
   return (
-    <Shell>
-      <div className="flex flex-col gap-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs tracking-[0.18em] text-muted uppercase">{pet.name}</p>
-            <h1 className="text-4xl font-semibold">{STAGE_NAME[stage]}</h1>
-          </div>
-          <Blob stage={stage} />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["today", "Today"],
-              ["sizes", "Sizes"],
-              ["log", "Log"],
-            ] as const
-          ).map(([id, label]) => (
+    <Shell
+      crumb={pet.name}
+      extra={
+        <button
+          type="button"
+          onClick={() => {
+            setExtra((value) => !value);
+            if (extra && (tab === "mood" || tab === "trail")) setTab("desk");
+          }}
+          className="inline-flex min-h-11 items-center px-3 text-sm text-muted"
+        >
+          {extra ? "Hide extra" : "Show extra"}
+        </button>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-1">
+          {TABS.filter((item) => extra || !item.extra).map((item) => (
             <button
-              key={id}
+              key={item.id}
               type="button"
-              onClick={() => setTab(id)}
-              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm ${
-                tab === id ? "bg-neon text-neon-ink" : "border border-line text-fg"
+              onClick={() => setTab(item.id)}
+              className={`inline-flex min-h-11 items-center px-3 text-sm ${
+                tab === item.id ? "bg-neon text-neon-ink" : "border border-line text-fg"
               }`}
             >
-              {label}
+              {item.label}
             </button>
           ))}
         </div>
 
-        {tab === "today" ? (
-          <Panel title="Today">
-            <p className="text-muted">
-              {doneToday
-                ? "This day is stamped. Snack and nap do not grow it."
-                : showing
-                  ? "Watch the three lights."
-                  : "Tap them in the same order."}
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {[0, 1, 2].map((pad) => {
-                const lit = showing && pattern[reveal] === pad;
-                return (
-                  <button
-                    key={pad}
-                    type="button"
-                    onClick={() => tap(pad)}
-                    className={`min-h-24 rounded-2xl border border-line ${lit ? "bg-neon" : "bg-surface"}`}
-                    aria-label={`Pad ${pad + 1}`}
-                  />
-                );
-              })}
+        {tab === "desk" ? (
+          <div className="flex flex-col gap-3">
+            <CareMeters pet={pet} day={day} ripe={ripe} onSnack={doSnack} onNap={doNap} onPlay={() => setTab("today")} />
+            <div className="grid gap-3 lg:grid-cols-2">
+              <Viewport stage={stage} name={pet.name} speech={speech} />
+              {extra ? panels.mood : null}
             </div>
-            <p className="mt-3 min-h-6 text-sm text-neon">{note}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setNote(snack(day) === "already" ? "Already snacked." : "Yum. It did not grow.")}
-                className="inline-flex min-h-11 items-center rounded-full border border-line px-4"
-              >
-                Snack
-              </button>
-              <button
-                type="button"
-                onClick={() => setNote(nap(day) === "already" ? "Already napped." : "Zzz. It did not grow.")}
-                className="inline-flex min-h-11 items-center rounded-full border border-line px-4"
-              >
-                Nap
-              </button>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {panels.today}
+              {extra ? panels.trail : null}
             </div>
-          </Panel>
-        ) : null}
-
-        {tab === "sizes" ? (
-          <Panel title="Sizes">
-            <p className="text-muted">Four sizes. Play adds one. Snack and nap do not.</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {STAGE_NAME.map((name, index) => (
-                <div key={name} className={`rounded-2xl border p-3 ${index <= stage ? "border-neon" : "border-line"}`}>
-                  <Blob stage={index} />
-                  <p className="text-center text-sm">{name}</p>
-                </div>
-              ))}
-            </div>
-          </Panel>
-        ) : null}
-
-        {tab === "log" ? (
-          <Panel title="Log">
-            <ul className="flex flex-col gap-2">
-              {pet.stamps.length === 0 ? <li className="text-muted">No days yet.</li> : null}
-              {pet.stamps.map((stampDay) => (
-                <li key={stampDay} className="flex justify-between border-b border-line py-2">
-                  <span>{stampDay}</span>
-                  <span className="text-neon">grown</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm text-muted">
-              Soft {pet.mood.soft} · Brave {pet.mood.brave} · Silly {pet.mood.silly}
-            </p>
-          </Panel>
-        ) : null}
+            {panels.sizes}
+          </div>
+        ) : (
+          panels[tab]
+        )}
       </div>
     </Shell>
+  );
+}
+
+function Viewport({ stage, name, speech }: { stage: number; name: string; speech: string }) {
+  return (
+    <Window title={name}>
+      <Blob stage={stage} compact />
+      <p className="border border-line bg-surface px-3 py-3 text-sm leading-relaxed">{speech}</p>
+    </Window>
+  );
+}
+
+function CareMeters({
+  pet,
+  day,
+  ripe,
+  onSnack,
+  onNap,
+  onPlay,
+}: {
+  pet: Pimu;
+  day: string;
+  ripe: boolean;
+  onSnack: () => void;
+  onNap: () => void;
+  onPlay: () => void;
+}) {
+  const rows = [
+    { label: "Snack", value: pet.mood.soft, done: pet.snackDay === day, onClick: onSnack },
+    { label: "Nap", value: pet.mood.silly, done: pet.napDay === day, onClick: onNap },
+    { label: "Play", value: pet.mood.brave, done: pet.playDay === day || pet.stamps.includes(day), onClick: onPlay },
+  ];
+  return (
+    <Window title="Care">
+      <div className="grid gap-2 md:grid-cols-3">
+        {rows.map((row) => (
+          <button
+            key={row.label}
+            type="button"
+            onClick={row.onClick}
+            className="flex min-h-11 items-center gap-3 border border-line px-3 text-left"
+          >
+            <span className="w-12 text-sm">{row.label}</span>
+            <span className="h-2 flex-1 bg-surface">
+              <span className="block h-2 bg-neon" style={{ width: `${Math.min(100, row.value * 14)}%` }} />
+            </span>
+            <span className="w-12 text-right text-xs text-muted">{ripe && row.label === "Play" ? "ripe" : row.done ? "done" : "open"}</span>
+          </button>
+        ))}
+      </div>
+    </Window>
+  );
+}
+
+function TodayPanel({
+  pet,
+  showing,
+  doneToday,
+  ripe,
+  reveal,
+  pattern,
+  onTap,
+}: {
+  pet: Pimu;
+  showing: boolean;
+  doneToday: boolean;
+  ripe: boolean;
+  reveal: number;
+  pattern: [number, number, number];
+  onTap: (pad: number) => void;
+}) {
+  return (
+    <Window title="Today" hot>
+      <p className="text-sm text-muted">
+        {ripe
+          ? `${pet.name} is ripe. The lights stop. Care still works.`
+          : doneToday
+            ? "Played. A bigger bag cannot skip a day, and there is no bag here yet."
+            : showing
+              ? "Watch. The order comes from today's date."
+              : "Your turn. Three taps."}
+      </p>
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[0, 1, 2].map((pad) => {
+          const lit = showing && !ripe && !doneToday && pattern[reveal] === pad;
+          return (
+            <button
+              key={pad}
+              type="button"
+              onClick={() => onTap(pad)}
+              disabled={showing || doneToday || ripe}
+              className={`min-h-24 border border-line ${lit ? "bg-neon" : "bg-surface"} disabled:opacity-80`}
+              aria-label={`Pad ${pad + 1}`}
+            />
+          );
+        })}
+      </div>
+    </Window>
+  );
+}
+
+function CarePanel({ pet, day, onSnack, onNap }: { pet: Pimu; day: string; onSnack: () => void; onNap: () => void }) {
+  return (
+    <Window title="Care">
+      <p className="text-sm text-muted">Snack feeds. Nap rests. Neither one grows a size.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" onClick={onSnack} className="inline-flex min-h-11 items-center border border-line px-4">
+          {pet.snackDay === day ? "Snacked" : "Snack"}
+        </button>
+        <button type="button" onClick={onNap} className="inline-flex min-h-11 items-center border border-line px-4">
+          {pet.napDay === day ? "Napped" : "Nap"}
+        </button>
+      </div>
+    </Window>
+  );
+}
+
+function MoodPanel({ pet }: { pet: Pimu }) {
+  const rows = [
+    ["Soft", pet.mood.soft],
+    ["Brave", pet.mood.brave],
+    ["Silly", pet.mood.silly],
+  ] as const;
+  return (
+    <Window title="Mood">
+      <ul className="flex flex-col gap-3">
+        {rows.map(([label, value]) => (
+          <li key={label} className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-3 text-sm">
+            <span>{label}</span>
+            <span className="h-2 bg-surface">
+              <span className="block h-2 bg-neon" style={{ width: `${Math.min(100, value * 14)}%` }} />
+            </span>
+            <span className="text-right text-muted">{value}</span>
+          </li>
+        ))}
+      </ul>
+    </Window>
+  );
+}
+
+function TrailPanel({ pet }: { pet: Pimu }) {
+  const rows = [
+    ...pet.stamps.map((day) => ({ day, label: "grew" })),
+    ...(pet.snackDay ? [{ day: pet.snackDay, label: "snack" }] : []),
+    ...(pet.napDay ? [{ day: pet.napDay, label: "nap" }] : []),
+  ];
+  return (
+    <Window title="Trail">
+      {pet.stamps.length === 0 ? <p className="text-sm text-muted">No grown days yet.</p> : null}
+      <div className="flex flex-wrap items-center gap-2">
+        {pet.stamps.map((day, index) => (
+          <div key={day} className="flex items-center gap-2">
+            {index > 0 ? <span className="h-px w-4 bg-neon" /> : null}
+            <span className="border border-neon px-2 py-2 text-xs">{day.slice(5)}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="mt-4 flex flex-col">
+        {rows.map((row) => (
+          <li key={`${row.label}-${row.day}`} className="flex justify-between border-b border-line py-2 text-sm">
+            <span>{row.day}</span>
+            <span className="text-neon">{row.label}</span>
+          </li>
+        ))}
+      </ul>
+    </Window>
+  );
+}
+
+function SizesPanel({ stage, ripe }: { stage: number; ripe: boolean }) {
+  return (
+    <Window title={ripe ? "Ripe" : "Sizes"}>
+      <p className="text-sm text-muted">
+        {ripe ? "Four sizes. Tomorrow does not add a fifth." : "Egg, warm, cool, ripe. Play adds one. Care does not."}
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {STAGE_NAME.map((name, index) => (
+          <div key={name} className={`border p-2 ${index <= stage ? "border-neon" : "border-line"}`}>
+            <Blob stage={index} compact />
+            <p className="text-center text-sm">{name}</p>
+          </div>
+        ))}
+      </div>
+    </Window>
   );
 }

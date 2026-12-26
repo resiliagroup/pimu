@@ -9,9 +9,13 @@ export type Pimu = {
   stamps: string[];
   snackDay: string;
   napDay: string;
+  playDay: string;
   mood: Mood;
   retired: boolean;
 };
+
+type StampResult = "grown" | "already" | "ripe" | "none";
+type CareResult = "ok" | "already" | "none";
 
 type State = {
   pets: Pimu[];
@@ -19,9 +23,10 @@ type State = {
   ready: boolean;
   hydrate: () => void;
   hatch: (name: string) => string;
-  stamp: (day: string) => "grown" | "already" | "none";
-  snack: (day: string) => "ok" | "already" | "none";
-  nap: (day: string) => "ok" | "already" | "none";
+  focus: (id: string) => void;
+  stamp: (day: string) => StampResult;
+  snack: (day: string) => CareResult;
+  nap: (day: string) => CareResult;
   retire: (id: string) => void;
 };
 
@@ -31,12 +36,29 @@ function emptyMood(): Mood {
   return { soft: 1, brave: 1, silly: 1 };
 }
 
+function normalize(raw: Partial<Pimu>): Pimu {
+  return {
+    id: raw.id ?? crypto.randomUUID(),
+    name: raw.name ?? "pimu",
+    born: raw.born ?? "",
+    stamps: raw.stamps ?? [],
+    snackDay: raw.snackDay ?? "",
+    napDay: raw.napDay ?? "",
+    playDay: raw.playDay ?? "",
+    mood: raw.mood ?? emptyMood(),
+    retired: Boolean(raw.retired),
+  };
+}
+
 function load(): { pets: Pimu[]; activeId: string | null } {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { pets: [], activeId: null };
-    const parsed = JSON.parse(raw) as { pets: Pimu[]; activeId: string | null };
-    return { pets: parsed.pets ?? [], activeId: parsed.activeId ?? null };
+    const parsed = JSON.parse(raw) as { pets?: Partial<Pimu>[]; activeId?: string | null };
+    return {
+      pets: (parsed.pets ?? []).map((pet) => normalize(pet)),
+      activeId: parsed.activeId ?? null,
+    };
   } catch {
     return { pets: [], activeId: null };
   }
@@ -71,6 +93,10 @@ export function stageOf(pet: Pimu): number {
 
 export const STAGE_NAME = ["Egg", "Warm", "Cool", "Ripe"] as const;
 
+function patch(pets: Pimu[], id: string, next: (pet: Pimu) => Pimu): Pimu[] {
+  return pets.map((pet) => (pet.id === id ? next(pet) : pet));
+}
+
 export const usePimu = create<State>((set, get) => ({
   pets: [],
   activeId: null,
@@ -81,31 +107,40 @@ export const usePimu = create<State>((set, get) => ({
     set({ ...loaded, ready: true });
   },
   hatch: (name) => {
-    const pet: Pimu = {
+    const pet = normalize({
       id: crypto.randomUUID(),
       name: name.trim().toLowerCase(),
       born: todayKey(),
-      stamps: [],
-      snackDay: "",
-      napDay: "",
-      mood: emptyMood(),
-      retired: false,
-    };
+    });
     const pets = [...get().pets, pet];
     save(pets, pet.id);
     set({ pets, activeId: pet.id });
     return pet.id;
   },
+  focus: (id) => {
+    const pet = get().pets.find((item) => item.id === id && !item.retired);
+    if (!pet) return;
+    save(get().pets, id);
+    set({ activeId: id });
+  },
   stamp: (day) => {
     const { pets, activeId } = get();
     const pet = pets.find((item) => item.id === activeId && !item.retired);
     if (!pet) return "none";
-    if (pet.stamps.includes(day)) return "already";
-    const next = pets.map((item) =>
-      item.id === pet.id
-        ? { ...item, stamps: [...item.stamps, day], mood: { ...item.mood, brave: item.mood.brave + 1 } }
-        : item,
-    );
+    if (pet.stamps.length >= 3) {
+      if (pet.playDay === day) return "already";
+      const next = patch(pets, pet.id, (item) => ({ ...item, playDay: day }));
+      save(next, activeId);
+      set({ pets: next });
+      return "ripe";
+    }
+    if (pet.stamps.includes(day) || pet.playDay === day) return "already";
+    const next = patch(pets, pet.id, (item) => ({
+      ...item,
+      stamps: [...item.stamps, day],
+      playDay: day,
+      mood: { ...item.mood, brave: item.mood.brave + 1 },
+    }));
     save(next, activeId);
     set({ pets: next });
     return "grown";
@@ -115,11 +150,11 @@ export const usePimu = create<State>((set, get) => ({
     const pet = pets.find((item) => item.id === activeId && !item.retired);
     if (!pet) return "none";
     if (pet.snackDay === day) return "already";
-    const next = pets.map((item) =>
-      item.id === pet.id
-        ? { ...item, snackDay: day, mood: { ...item.mood, soft: item.mood.soft + 1 } }
-        : item,
-    );
+    const next = patch(pets, pet.id, (item) => ({
+      ...item,
+      snackDay: day,
+      mood: { ...item.mood, soft: item.mood.soft + 1 },
+    }));
     save(next, activeId);
     set({ pets: next });
     return "ok";
@@ -129,17 +164,17 @@ export const usePimu = create<State>((set, get) => ({
     const pet = pets.find((item) => item.id === activeId && !item.retired);
     if (!pet) return "none";
     if (pet.napDay === day) return "already";
-    const next = pets.map((item) =>
-      item.id === pet.id
-        ? { ...item, napDay: day, mood: { ...item.mood, silly: item.mood.silly + 1 } }
-        : item,
-    );
+    const next = patch(pets, pet.id, (item) => ({
+      ...item,
+      napDay: day,
+      mood: { ...item.mood, silly: item.mood.silly + 1 },
+    }));
     save(next, activeId);
     set({ pets: next });
     return "ok";
   },
   retire: (id) => {
-    const pets = get().pets.map((item) => (item.id === id ? { ...item, retired: true } : item));
+    const pets = patch(get().pets, id, (item) => ({ ...item, retired: true }));
     const activeId = get().activeId === id ? null : get().activeId;
     save(pets, activeId);
     set({ pets, activeId });

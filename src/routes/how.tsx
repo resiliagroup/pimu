@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Panel, Shell } from "@/components/pimu/shell";
+import { Shell, Window } from "@/components/pimu/shell";
 
 export const Route = createFileRoute("/how")({
   component: HowPage,
@@ -7,23 +7,22 @@ export const Route = createFileRoute("/how")({
 });
 
 const STEPS = [
-  ["Hatch", "Name it. It starts as an egg."],
-  ["Watch", "Each day shows three lights. The order comes from the date."],
-  ["Play", "Tap that order. A hit stamps the day and grows one size."],
-  ["Snack or nap", "Those feel nice. They do not grow it."],
-  ["Stop", "Four sizes. Then it is ripe. Tomorrow does not add a fifth."],
+  ["Hatch", "Name the egg. It starts small, in this browser."],
+  ["Watch", "Each UTC day lights three pads. The order is the date, not a wallet."],
+  ["Play", "Tap that order once. It grows one size. You cannot buy a skipped day."],
+  ["Care", "Snack and nap change mood. They do not grow it. Four sizes, then ripe."],
 ];
 
 function HowPage() {
   return (
-    <Shell>
-      <h1 className="text-4xl font-semibold">How a Pimu grows</h1>
-      <div className="mt-6 flex flex-col gap-3">
+    <Shell crumb="how">
+      <h1 className="mb-4 text-4xl font-semibold">How a Pimu grows</h1>
+      <div className="grid gap-3 md:grid-cols-2">
         {STEPS.map(([title, body], index) => (
-          <Panel key={title} title={`0${index + 1}`}>
+          <Window key={title} title={`0${index + 1}`}>
             <h2 className="text-2xl font-semibold">{title}</h2>
             <p className="mt-2 text-muted">{body}</p>
-          </Panel>
+          </Window>
         ))}
       </div>
     </Shell>

@@ -1,10 +1,7 @@
-# Moulin
+# Pimu
 
-The shaft in the ice. A daily window for a MOULIN/ANT pair launched on Long, on Robinhood Chain.
+A four-size pet. One play a day grows it. Snack and nap only change its mood.
 
-Holding is the score. A sell cracks the streak. The band stays sealed until the UTC day closes. In-range liquidity counts triple. Out of range counts zero.
+The ticker is PIMU. It is not launched. PIM is a different coin.
 
-Not affiliated with Anthropic, Robinhood, or Long. ANT in a wallet is not Anthropic stock.
-
-Site: https://appmoulin.xyz
-X: https://x.com/MoulinXYZ
+Not a film, a bank, or Robinhood.
