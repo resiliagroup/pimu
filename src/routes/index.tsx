@@ -438,9 +438,14 @@ function Stickers() {
       <div className="in">
         <h2>Speak Pimu</h2>
         <p>Twelve stickers, one vocabulary. The only word it ever says clearly is the sneeze.</p>
-        <a className="btn" href="/pimu/pimu-stickers.zip" download>
-          Download all 12
-        </a>
+        <div className="get">
+          <a className="btn" href="https://t.me/addstickers/pimuko" target="_blank" rel="noopener">
+            Add to Telegram
+          </a>
+          <a className="btn white" href="/pimu/pimu-stickers.zip" download>
+            Download all 12
+          </a>
+        </div>
         <ul>
           {STICKERS.map(([file, said, meaning]) => (
             <li key={file}>

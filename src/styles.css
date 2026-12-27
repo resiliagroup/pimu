@@ -791,8 +791,16 @@
     margin: 0 auto 0.5rem;
     transition: transform 0.2s ease-out;
   }
+  .speak .get {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
   .speak .btn {
     border-color: var(--color-cheek);
+  }
+  .speak .btn.white {
+    border-color: #fff;
   }
   .thoughts :focus-visible,
   .speak :focus-visible {
