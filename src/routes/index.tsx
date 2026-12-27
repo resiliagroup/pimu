@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Cheeks } from "@/components/cheeks";
+import { CHEEKS_ADDRESS } from "@/lib/cheeks";
 import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
 import {
   ACTIONS,
@@ -152,9 +153,9 @@ function Feed() {
       : ({ fed: "joy", itch: "strain", sneezed: "sneeze" }[beat.kind] as Mood);
 
   let line = pebbles ? "Still holding every one." : "Empty cheeks. It is looking at you.";
-  if (itching) line = "Ah… aah… This empties both cheeks. There is no getting them back.";
+  if (itching) line = "This empties both cheeks. There is no getting the pebbles back.";
   else if (beat?.kind === "sneezed")
-    line = "ACHOO! Every pebble gone. Start again whenever you like.";
+    line = "Ptoo. Every pebble gone. Start again whenever you like.";
   else if (beat?.kind === "fed" && left)
     line = ACTIONS.find((action) => action.id === beat.id)!.line;
   else if (pebbles && !left) line = "That is all four for today. mmf. Come back tomorrow.";
@@ -242,7 +243,7 @@ function Feed() {
                 } else if (pebbles) react({ kind: "itch" }, 0);
               }}
             >
-              {itching ? "Let it out" : "Make it sneeze"}
+              {itching ? "Yes, empty them" : "Empty the cheeks"}
             </button>
             {itching ? (
               <button
@@ -253,11 +254,14 @@ function Feed() {
                   sneezeButton.current?.focus();
                 }}
               >
-                Hold it in
+                Keep them
               </button>
             ) : null}
           </div>
-          <p className="fine">Tapping moves no money. Pimu takes your word for it.</p>
+          <p className="fine">
+            This part is a free habit game. It uses no token and no wallet, and Pimu takes your word
+            for it.
+          </p>
         </div>
       </div>
     </section>
@@ -349,7 +353,8 @@ const THOUGHTS = [
   },
   {
     said: "MMF. Mmf mf.",
-    meant: "If the count starts to feel like a debt, sneeze. That is what it is for.",
+    meant:
+      "If the count starts to feel like a debt, empty the cheeks. That is what the button is for.",
   },
 ];
 
@@ -432,11 +437,22 @@ function Token() {
     <section className="token">
       <div className="in">
         <div className="split">
-          <h2>No token yet</h2>
-          <p>
-            When there is one, its address will be on this page first. Until then, anyone selling
-            you a Pimu token is not us. Pimu is a character, not a promise of profit.
-          </p>
+          <h2>{CHEEKS_ADDRESS ? "One token" : "No token yet"}</h2>
+          {CHEEKS_ADDRESS ? (
+            <p>
+              The only real PIMU is the one{" "}
+              <a href={`https://robinhoodchain.blockscout.com/address/${CHEEKS_ADDRESS}`}>
+                the cheeks contract
+              </a>{" "}
+              is joined to. Any other is not ours. Pimu is a character, not a promise of profit.
+            </p>
+          ) : (
+            <p>
+              PIMU is planned, not launched. The round above is practice with made-up money. The
+              real address will be on this page first, and until then anyone selling you a Pimu
+              token is not us. Pimu is a character, not a promise of profit.
+            </p>
+          )}
         </div>
         <footer>
           <p>Pimuko is the long name. Pimu is the one with the cheeks.</p>
@@ -444,14 +460,17 @@ function Token() {
             <summary>The small print. Read it to the end, it is worth a pebble.</summary>
             <h3>What Pimu is not</h3>
             <p>
-              Not a bank, a broker, an exchange, a wallet or financial advice. Nothing on this page
-              moves money, and nothing is for sale. What you do with your money is your decision.
+              Not a bank, a broker, an exchange, a wallet or financial advice.{" "}
+              {CHEEKS_ADDRESS
+                ? "The cheeks move real PIMU and ETH, and only when you approve it in your own wallet. The habit game moves nothing."
+                : "Today nothing on this page moves money and nothing is for sale."}{" "}
+              What you do with your money is your decision.
             </p>
             <h3>What it remembers</h3>
             <p>
               Your pebbles, your outfit and which actions you tapped today. All of it is saved in
               this browser and none of it is sent to us. There are no accounts and no forms.
-              Clearing your browser data deletes it. So does a sneeze.
+              Clearing your browser data deletes it. So does the button that empties the cheeks.
             </p>
             <h3>Who else is involved</h3>
             <p>
