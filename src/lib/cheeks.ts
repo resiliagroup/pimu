@@ -3,8 +3,12 @@
  * Times are seconds, ETH and PIMU are plain numbers here; the live screen reads the real ones from the chain.
  */
 
+import type { Sneeze } from "./sneeze.ts";
+
 /** The deployed PimuCheeks contract. Empty until launch: the page then offers a practice round only. */
 export const CHEEKS_ADDRESS: string = import.meta.env?.VITE_CHEEKS_ADDRESS ?? "";
+/** The block the contract was deployed in. The list of sneezes is read from here on. */
+export const FROM_BLOCK: string = import.meta.env?.VITE_CHEEKS_FROM ?? "0";
 export const RPC_URL: string =
   import.meta.env?.VITE_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com";
 
@@ -62,6 +66,9 @@ export class Practice {
   events: PracticeEvent[] = [];
   /** What the round paid, once it is over. */
   result: { pot: number; cheeks: number; crew: number; burned: number } | null = null;
+  sneezed: Sneeze | null = null;
+  held = 0;
+  tickled = 0;
   readonly myTucked = 3_000_000;
   readonly myShare = 0.05;
   private nextTrade = 40;
@@ -69,9 +76,11 @@ export class Practice {
   private count = 0;
 
   private random: () => number;
+  private number: number;
 
-  constructor(random: () => number = Math.random) {
+  constructor(random: () => number = Math.random, number = 1) {
     this.random = random;
+    this.number = number;
   }
 
   private say(text: string) {
@@ -132,6 +141,8 @@ export class Practice {
   private shift(move: Move, mine = false) {
     if (!this.can(move)) return false;
     this.end = this.target(move);
+    if (move === "hold") this.held++;
+    else this.tickled++;
     this.crewBurned += this.moveCost;
     const who = mine ? "You" : "Someone";
     this.say(
@@ -156,6 +167,13 @@ export class Practice {
       cheeks: myFromCheeks(view),
       crew: myFromCrew(view),
       burned: this.myBurned,
+    };
+    this.sneezed = {
+      number: this.number,
+      pot: this.pot,
+      held: this.held,
+      tickled: this.tickled,
+      mine: true,
     };
     this.phase = "sneezed";
     this.say(`ACHOO! ${this.pot.toFixed(3)} ETH flew out`);

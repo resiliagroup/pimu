@@ -6,10 +6,13 @@ import {
   connect,
   plainError,
   readCheeks,
+  readSneezes,
   type Action,
   type LiveView,
 } from "@/lib/cheeks-chain";
+import { SneezeLog } from "@/components/sneezes";
 import { CHEEKS_ADDRESS } from "@/lib/cheeks";
+import type { Sneeze } from "@/lib/sneeze";
 
 const EVERY = 4000;
 
@@ -22,6 +25,7 @@ export default function CheeksLive() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [lost, setLost] = useState(false);
+  const [sneezes, setSneezes] = useState<Sneeze[] | "failed">();
 
   const refresh = useCallback(async () => {
     try {
@@ -45,6 +49,19 @@ export default function CheeksLive() {
       window.clearInterval(beat);
     };
   }, [refresh]);
+
+  const breath = view?.breath;
+  useEffect(() => {
+    if (breath === undefined) return;
+    let current = true;
+    readSneezes(me).then(
+      (all) => current && setSneezes(all),
+      () => current && setSneezes("failed"),
+    );
+    return () => {
+      current = false;
+    };
+  }, [breath, me]);
 
   useEffect(() => {
     const changed = (accounts: Address[]) => setMe((now) => (now ? accounts[0] : now));
@@ -168,6 +185,17 @@ export default function CheeksLive() {
           . {view.breath} {view.breath === 1 ? "sneeze" : "sneezes"} so far.
         </p>
       </Stage>
+      {sneezes === "failed" ? (
+        <p>
+          The list of sneezes could not be read.{" "}
+          <a href={`https://robinhoodchain.blockscout.com/address/${CHEEKS_ADDRESS}?tab=logs`}>
+            See them on the chain
+          </a>
+          .
+        </p>
+      ) : sneezes ? (
+        <SneezeLog sneezes={sneezes} />
+      ) : null}
     </>
   );
 }
