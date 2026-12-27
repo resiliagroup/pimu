@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Cheeks } from "@/components/cheeks";
 import { EXPLORER, LIVE, TOKEN_ADDRESS } from "@/lib/cheeks";
@@ -17,6 +17,19 @@ import {
 export const Route = createFileRoute("/")({
   component: Home,
 });
+
+const SOCIALS = [
+  {
+    name: "X",
+    href: "https://x.com/pimukoXYZ",
+    path: "M18.9 2h3.4l-7.4 8.5L23.6 22h-6.8l-5.3-7-6.1 7H2l7.9-9.1L1.6 2h7l4.8 6.4L18.9 2Zm-1.2 18h1.9L7.6 3.9h-2L17.7 20Z",
+  },
+  {
+    name: "Telegram",
+    href: "https://t.me/pimukoXYZ",
+    path: "M22.6 3.3 19.3 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6.7 13.5l-5-1.5c-1-.3-1-1 .2-1.5L21.2 2c.9-.3 1.7.2 1.4 1.3Z",
+  },
+];
 
 const pebbleCount = (count: number) => `${count} ${count === 1 ? "pebble" : "pebbles"}`;
 
@@ -76,9 +89,26 @@ function Hero() {
             Pimu keeps every shiny pebble it finds and never puts one down. It would explain, but,
             you know.
           </p>
-          <a className="btn" href="#feed">
-            Feed Pimu
-          </a>
+          <div className="start">
+            <a className="btn" href="#feed">
+              Feed Pimu
+            </a>
+            <div className="social">
+              {SOCIALS.map(({ name, href, path }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="me noopener"
+                  aria-label={`Pimu on ${name}`}
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d={path} fill="currentColor" />
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
         <button
           ref={ref}
@@ -455,6 +485,18 @@ function Token() {
           )}
         </div>
         <footer>
+          <p>
+            The only official accounts:{" "}
+            {SOCIALS.map(({ name, href }, i) => (
+              <Fragment key={name}>
+                {i ? " and " : ""}
+                <a href={href} target="_blank" rel="me noopener">
+                  @pimukoXYZ on {name}
+                </a>
+              </Fragment>
+            ))}
+            .
+          </p>
           <p>Pimuko is the long name. Pimu is the one with the cheeks.</p>
           <details>
             <summary>The small print. Read it to the end, it is worth a pebble.</summary>
