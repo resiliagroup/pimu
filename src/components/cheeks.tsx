@@ -30,11 +30,22 @@ export function Cheeks() {
           <p>
             {live
               ? "Every PIMU trade drops ETH into"
-              : "When PIMU launches, every trade will drop ETH into"}{" "}
+              : "PIMU is not out yet. Once it is, every trade will drop ETH into"}{" "}
             one pair of cheeks. When they are full, the nose itches. Burn PIMU to hold it in, or to
             tickle it out. Then the ETH lands on everyone who tucked PIMU in.
           </p>
         </div>
+        <ul className="costs" aria-label="What can cost you">
+          <li>
+            <b>Burned PIMU is gone.</b> You can get back less than you burned.
+          </li>
+          <li>
+            <b>No trades, no ETH.</b> It comes only from trading fees.
+          </li>
+          <li>
+            <b>PIMU can fall to zero.</b> Nobody promises you a profit.
+          </li>
+        </ul>
         {live ? (
           <Suspense fallback={<p>Reading the chain…</p>}>
             <Live />
@@ -244,11 +255,10 @@ function PracticeRound() {
 function Rules() {
   return (
     <details className="rules">
-      <summary>All the rules, including the ones that can cost you</summary>
+      <summary>All the rules</summary>
       <ul>
         <li>
-          Each trade pays 3%: 1% to Pons, the launchpad, and 2% creator tax. Out of that, 2.7% of
-          the trade reaches Pimu.
+          Each trade pays 3% in total. The launchpad, Pons, keeps 0.3%. The other 2.7% goes to Pimu.
         </li>
         <li>
           Of what reaches Pimu, 70% goes into the cheeks and 30% to our marketing wallet. That split
@@ -269,13 +279,10 @@ function Rules() {
         <li>If a week passes without a sneeze, a pot of 0.01 ETH is enough to start the itch.</li>
         <li>An itch starts at 30 minutes and is over within 3 hours, whatever anyone burns.</li>
         <li>
-          <b>Burned PIMU is gone.</b> The crew shares a tenth of the sneeze by what each one burned,
-          and that can be worth less than what you burned.
+          The people who burned PIMU are the crew. They share a tenth of the sneeze by what each one
+          burned. With no crew, that tenth goes to everyone tucked in.
         </li>
-        <li>
-          <b>No trades, no sneeze.</b> The ETH comes only from trading fees. PIMU can lose all its
-          value.
-        </li>
+
         <li>
           Nobody can pause the contract, change it or take what is inside. But Pons, which collects
           the fees, is able to send future ones elsewhere.
