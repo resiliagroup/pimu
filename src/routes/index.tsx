@@ -26,7 +26,7 @@ const SOCIALS = [
   },
   {
     name: "Telegram",
-    href: "https://t.me/pimukoXYZ",
+    href: "https://t.me/Pimuko",
     path: "M22.6 3.3 19.3 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6.7 13.5l-5-1.5c-1-.3-1-1 .2-1.5L21.2 2c.9-.3 1.7.2 1.4 1.3Z",
   },
 ];
@@ -491,7 +491,7 @@ function Token() {
               <Fragment key={name}>
                 {i ? " and " : ""}
                 <a href={href} target="_blank" rel="me noopener">
-                  @pimukoXYZ on {name}
+                  @{href.split("/").pop()} on {name}
                 </a>
               </Fragment>
             ))}
