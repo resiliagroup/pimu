@@ -100,6 +100,22 @@ export default function CheeksLive() {
   return (
     <>
       {lost ? <p className="badge">The chain is not answering. These numbers may be old.</p> : null}
+      <dl className="totals">
+        <div>
+          <dt>Tucked in by everyone</dt>
+          <dd>{pimu(view.everyone)}</dd>
+        </div>
+        <div>
+          <dt>Sneezes so far</dt>
+          <dd>{view.breath}</dd>
+        </div>
+        <div>
+          <dt>ETH sneezed out so far</dt>
+          <dd>
+            {Array.isArray(sneezes) ? eth(sneezes.reduce((sum, { pot }) => sum + pot, 0)) : "…"}
+          </dd>
+        </div>
+      </dl>
       <Stage
         view={shown}
         busy={busy || !me}
@@ -182,7 +198,7 @@ export default function CheeksLive() {
           <a href={`https://robinhoodchain.blockscout.com/address/${CHEEKS_ADDRESS}`}>
             Read the contract
           </a>
-          . {view.breath} {view.breath === 1 ? "sneeze" : "sneezes"} so far.
+          .
         </p>
       </Stage>
       {sneezes === "failed" ? (

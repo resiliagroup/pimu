@@ -31,6 +31,7 @@ const cheeksAbi = parseAbi([
   "function token() view returns (address)",
   "function pot() view returns (uint256)",
   "function capacity() view returns (uint256)",
+  "function tucked() view returns (uint256)",
   "function waiting() view returns (uint256)",
   "function marketingBps() view returns (uint256)",
   "function itchEnd() view returns (uint256)",
@@ -78,6 +79,8 @@ const RULE = {
 export type LiveView = CheeksView & {
   owed: number;
   breath: number;
+  /** PIMU tucked in by all holders together. */
+  everyone: number;
   /** Someone has to call the contract for what is due to happen. */
   due: "sneeze" | "fees" | null;
 };
@@ -94,7 +97,8 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
       | "itchLimit"
       | "moveCost"
       | "breath"
-      | "lastSneeze",
+      | "lastSneeze"
+      | "tucked",
   >(
     functionName: N,
   ) => reader.readContract({ ...cheeks, functionName });
@@ -110,6 +114,7 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
     moveCost,
     breath,
     lastSneeze,
+    everyone,
   ] = await Promise.all([
     reader.getBlock(),
     read("token"),
@@ -122,6 +127,7 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
     read("moveCost"),
     read("breath"),
     read("lastSneeze"),
+    read("tucked"),
   ]);
   const mine = (functionName: "tuckedBy" | "owedTo" | "shareOf" | "crewBurnedBy") =>
     me ? reader.readContract({ ...cheeks, functionName, args: [me] }) : 0n;
@@ -164,6 +170,7 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
     wallet: Number(formatEther(wallet)),
     owed: Number(formatEther(owed)),
     breath: Number(breath),
+    everyone: Number(formatEther(everyone)),
     due: over
       ? "sneeze"
       : !itching && full >= capacity && now >= lastSneeze + RULE.minBreath

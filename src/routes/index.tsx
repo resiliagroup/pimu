@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHost } from "@tanstack/react-start/server";
 import { Cheeks } from "@/components/cheeks";
 import { EXPLORER, LIVE, TOKEN_ADDRESS } from "@/lib/cheeks";
 import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
@@ -14,7 +16,15 @@ import {
   type ActionId,
 } from "@/lib/pimu-store";
 
+const hostName = createIsomorphicFn()
+  .server(() => getRequestHost())
+  .client(() => window.location.host);
+
 export const Route = createFileRoute("/")({
+  // app.pimuko.xyz opens straight into the app.
+  beforeLoad: () => {
+    if (hostName().startsWith("app.")) throw redirect({ to: "/app" });
+  },
   component: Home,
 });
 
@@ -47,9 +57,9 @@ function Home() {
             <span>Pimu</span>
           </a>
           <nav aria-label="Sections">
-            <a href="#cheeks">Cheeks</a>
+            <a href="/app">App</a>
+            <a href="#cheeks">How it works</a>
             <a href="#feed">Feed</a>
-            <a href="#wear">Wear</a>
             <a href="#stickers">Stickers</a>
           </nav>
         </div>
@@ -484,8 +494,8 @@ function Token() {
           ) : (
             <p>
               It launches on Pons, on Robinhood Chain. The address will be on this page first, so if
-              it is not here, it is not ours. The round above is practice with made-up money. Pimu
-              is a character, not a promise of profit.
+              it is not here, it is not ours. The round in the app is practice with made-up money.
+              Pimu is a character, not a promise of profit.
             </p>
           )}
         </div>

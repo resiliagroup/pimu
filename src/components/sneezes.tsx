@@ -63,8 +63,8 @@ export function SneezeLog({ sneezes, practice }: { sneezes: Sneeze[]; practice?:
       <p>
         If your PIMU is tucked in when Pimu sneezes, that sneeze’s pebble is yours, free. The sneeze
         draws it: more ETH makes it bigger, more moves add stripes, and the color shows who won the
-        clock. It is a keepsake, cannot be sold and pays nothing. The pebbles you feed Pimu below
-        are a separate count.
+        clock. It is a keepsake, cannot be sold and pays nothing. The pebbles you feed Pimu on the
+        front page are a separate count.
       </p>
       {practice ? (
         <p>

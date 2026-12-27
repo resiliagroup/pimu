@@ -339,6 +339,83 @@
     display: block;
     color: var(--color-sun);
   }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+  .steps li {
+    padding: 1.25rem 1.25rem 1.5rem;
+    border-radius: 2rem;
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  .steps li:nth-child(2) {
+    background: var(--color-lilac);
+  }
+  .steps li:nth-child(3) {
+    background: var(--color-cheek);
+  }
+  .steps li:nth-child(4) {
+    background: var(--color-mint);
+  }
+  .steps h3 {
+    margin: 0.75rem 0 0.4rem;
+    font-size: 1.625rem;
+    line-height: 1.1;
+  }
+  .steps p {
+    font-size: 1.125rem;
+  }
+  .open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .cheeks .open a {
+    text-decoration: none;
+  }
+  .app {
+    display: block;
+    min-height: 100vh;
+  }
+  .app h1 {
+    font-size: clamp(3.25rem, 7vw, 5.5rem);
+  }
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+  }
+  .totals dd {
+    font-size: clamp(1.375rem, 2.6vw, 2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .words {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 6px solid var(--color-cream);
+  }
+  .words h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    line-height: 1.1;
+  }
+  .words dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 3rem;
+    margin-top: 1.5rem;
+  }
+  .words dt {
+    font-size: 1.375rem;
+    font-weight: 800;
+    color: var(--color-sun);
+  }
   .stage {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -887,6 +964,9 @@
 }
 
 @media (max-width: 1000px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .wear ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -896,6 +976,27 @@
 }
 
 @media (max-width: 760px) {
+  .steps,
+  .words dl,
+  .totals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+  }
+  .steps svg {
+    grid-row: span 2;
+  }
+  .steps h3 {
+    align-self: end;
+    margin-top: 0;
+  }
+  .steps p {
+    align-self: start;
+  }
   .pack {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.6rem;

@@ -23,6 +23,66 @@ export const pimu = (value: number) => `${Math.round(value).toLocaleString("en-U
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
+const STEPS: { title: string; text: string; full: number; mood: Mood }[] = [
+  {
+    title: "People trade PIMU",
+    text: "Every trade pays 3%. Most of it drops into Pimu’s cheeks as ETH. Think of one jar that everybody shares.",
+    full: 0.12,
+    mood: "flat",
+  },
+  {
+    title: "You tuck yours in",
+    text: "Put some PIMU in the cheeks and leave it there. It stays yours. Take it out any time, for free.",
+    full: 0.5,
+    mood: "smug",
+  },
+  {
+    title: "The nose itches",
+    text: "The cheeks are full. A 10 minute countdown starts, and no more PIMU goes in.",
+    full: 0.95,
+    mood: "strain",
+  },
+  {
+    title: "ACHOO!",
+    text: "The ETH goes to everyone who tucked in. More PIMU for more time is a bigger share. Then it starts again.",
+    full: 0.12,
+    mood: "sneeze",
+  },
+];
+
+/** The whole idea in four pictures. */
+function Steps() {
+  return (
+    <ol className="steps">
+      {STEPS.map((step) => (
+        <li key={step.title}>
+          <Pimu full={step.full} mood={step.mood} />
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Costs() {
+  return (
+    <ul className="costs" aria-label="What can cost you">
+      <li>
+        <b>PIMU can fall to zero.</b> A sneeze may pay less than you lose. Nobody promises you a
+        profit.
+      </li>
+      <li>
+        <b>No trades, no ETH.</b> The only money in the cheeks comes from trading fees.
+      </li>
+      <li>
+        <b>Not audited.</b> We tested the contract ourselves. No outside expert has checked it.
+      </li>
+    </ul>
+  );
+}
+
+/** On the front page: what it is, and the way into the app. */
 export function Cheeks() {
   return (
     <section id="cheeks" className="cheeks">
@@ -30,24 +90,51 @@ export function Cheeks() {
         <div className="split">
           <h2>One sneeze for everybody</h2>
           <p>
-            {LIVE
-              ? "Every PIMU trade drops ETH into"
-              : "PIMU is on its way to Robinhood Chain. From the first trade on, ETH drops into"}{" "}
-            one pair of cheeks. When they are full, the nose itches. Burn PIMU to hold it in, or to
-            tickle it out. Then the ETH lands on everyone who tucked PIMU in.
+            {LIVE ? "" : "PIMU is on its way to Robinhood Chain. This is how it will work. "}
+            You tuck in, wait, and collect. That is all.
           </p>
         </div>
-        <ul className="costs" aria-label="What can cost you">
-          <li>
-            <b>Burned PIMU is gone.</b> You can get back less than you burned.
-          </li>
-          <li>
-            <b>No trades, no ETH.</b> It comes only from trading fees.
-          </li>
-          <li>
-            <b>PIMU can fall to zero.</b> Nobody promises you a profit.
-          </li>
-        </ul>
+        <Steps />
+        <div className="open">
+          <a className="btn" href="/app">
+            {LIVE ? "Open the app" : "Try it for free"}
+          </a>
+          <p>
+            {LIVE
+              ? "See the cheeks live, tuck in, take out and collect."
+              : "A practice round with made-up money. No wallet needed."}
+          </p>
+        </div>
+        <Costs />
+        {LIVE ? <Contract /> : null}
+      </div>
+    </section>
+  );
+}
+
+const WORDS = [
+  ["Cheeks", "The jar everybody shares. It holds ETH from trading fees."],
+  ["Tuck in", "Put your PIMU in the cheeks. This is how you get a share."],
+  ["Take out", "Get your PIMU back. Any time, no fee."],
+  ["Itch", "The cheeks are full. A 10 minute countdown."],
+  ["Sneeze", "The cheeks empty, and the ETH is shared out."],
+  ["Collect", "Move your ETH from the contract to your wallet."],
+  ["Hold it in, tickle", "An extra game. Burn PIMU to move the countdown."],
+  ["Players", "The people who burned PIMU. They share a tenth of the sneeze."],
+];
+
+/** The page at /app: the cheeks live, or a practice round until PIMU is out. */
+export function CheeksApp() {
+  return (
+    <main className="cheeks app">
+      <div className="in">
+        <div className="split">
+          <h1>{LIVE ? "The cheeks, live" : "The cheeks"}</h1>
+          <p>
+            Trades fill the jar with ETH. Tuck PIMU in to get a share. When Pimu sneezes, the ETH is
+            yours to collect.
+          </p>
+        </div>
         {LIVE ? <Contract /> : null}
         {LIVE ? (
           <Suspense fallback={<p>Reading the chain…</p>}>
@@ -56,9 +143,21 @@ export function Cheeks() {
         ) : (
           <PracticeRound />
         )}
+        <section className="words">
+          <h2>Pimu words, plain words</h2>
+          <dl>
+            {WORDS.map(([word, plain]) => (
+              <div key={word}>
+                <dt>{word}</dt>
+                <dd>{plain}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <Costs />
         <Rules />
       </div>
-    </section>
+    </main>
   );
 }
 
@@ -163,7 +262,7 @@ export function Stage({
         <p className="cost">
           {itching
             ? `The next move burns ${pimu(view.moveCost)}. Each one costs 15% more.`
-            : "The two buttons wake up when the nose itches."}
+            : "An extra game for when the nose itches. You get your share without playing it."}
         </p>
         <dl>
           <div>
@@ -171,15 +270,15 @@ export function Stage({
             <dd>{pimu(view.myTucked)}</dd>
           </div>
           <div>
-            <dt>If it sneezed now</dt>
+            <dt>Your share if it sneezed now</dt>
             <dd>{eth(myFromCheeks(view))}</dd>
           </div>
           <div>
-            <dt>Crew’s tenth</dt>
+            <dt>Set aside for players</dt>
             <dd>{eth(crewCut(view))}</dd>
           </div>
           <div>
-            <dt>Your part of it</dt>
+            <dt>Your part as a player</dt>
             <dd>{eth(myFromCrew(view))}</dd>
           </div>
         </dl>
@@ -239,7 +338,8 @@ function PracticeRound() {
   return (
     <>
       <p className="badge">
-        Practice round. The crowd and the money are made up, and ten minutes pass in one.
+        PIMU is not out yet. This is practice: the crowd and the money are made up, and ten minutes
+        pass in one.
       </p>
       <Stage
         view={view ?? idle}
@@ -267,8 +367,8 @@ function PracticeRound() {
               <p className="result">
                 {eth(game.result.pot)} flew out. Your PIMU caught {eth(game.result.cheeks)}
                 {game.result.burned
-                  ? `, and as crew you caught ${eth(game.result.crew)} for the ${pimu(game.result.burned)} you burned. Whether that was a good deal depends on the price of PIMU.`
-                  : ". You never touched the clock, so the crew’s tenth went to others."}
+                  ? `, and as a player you caught ${eth(game.result.crew)} for the ${pimu(game.result.burned)} you burned. Whether that was a good deal depends on the price of PIMU.`
+                  : ". You never touched the clock, so the players’ tenth went to others."}
               </p>
             ) : null}
             <button type="button" className="btn white" onClick={start}>
@@ -310,8 +410,8 @@ function Rules() {
         <li>If a day passes without a sneeze, a pot of 0.005 ETH is enough to start the itch.</li>
         <li>An itch starts at 10 minutes and is over within an hour, whatever anyone burns.</li>
         <li>
-          The people who burned PIMU are the crew. They share a tenth of the sneeze by what each one
-          burned. With no crew, that tenth goes to everyone tucked in.
+          The people who burned PIMU are the players. They share a tenth of the sneeze by what each
+          one burned. With no players, that tenth goes to everyone tucked in.
         </li>
 
         <li>
