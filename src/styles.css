@@ -485,6 +485,155 @@
     animation: shake 0.35s linear infinite;
   }
 
+  .packs {
+    min-height: 100vh;
+  }
+  .packs .split {
+    margin-top: 2rem;
+  }
+  .packs h1 {
+    font-size: clamp(2.75rem, 6.5vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .gate {
+    max-width: 46rem;
+    margin-top: 2.5rem;
+    padding: 2rem;
+    border-radius: 2rem;
+    background: var(--color-lilac);
+    color: var(--color-ink);
+  }
+  .gate p {
+    margin-block: 1rem 1.5rem;
+  }
+  .gate h2,
+  .odds h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .packs .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .packs a.btn {
+    text-decoration: none;
+  }
+  .machine fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .machine legend {
+    margin-bottom: 0.25rem;
+    font-weight: 800;
+  }
+  .machine label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .machine input {
+    width: 1.4rem;
+    height: 1.4rem;
+    accent-color: var(--color-sun);
+  }
+  .pack {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .pack li {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-height: 13rem;
+    padding: 0.75rem;
+    border-radius: 2rem;
+    background: var(--color-lilac);
+    color: var(--color-ink);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    animation: pop 0.35s ease-out backwards;
+  }
+  .pack svg {
+    width: 100%;
+    max-width: 8.5rem;
+  }
+  .pack b {
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+  .pack span {
+    font-size: 4rem;
+    font-weight: 800;
+  }
+  .outcome {
+    min-height: 3.5rem;
+    margin-block: 1.25rem;
+    font-weight: 800;
+  }
+  .machine dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .machine dt {
+    font-size: 1.0625rem;
+  }
+  .machine dd {
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .odds {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 6px solid var(--color-cream);
+  }
+  .odds > p {
+    max-width: 46rem;
+    margin-top: 1.25rem;
+  }
+  .odds li {
+    margin: 0.5rem 0 0 1.25rem;
+    list-style: disc;
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 3rem;
+    margin-top: 2rem;
+  }
+  .tables table {
+    width: 100%;
+    align-self: start;
+    font-size: 1.1875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tables caption {
+    padding-bottom: 0.5rem;
+    text-align: left;
+    font-weight: 800;
+  }
+  .tables th,
+  .tables td {
+    padding-block: 0.5rem;
+    border-top: 3px solid var(--color-cream);
+    text-align: left;
+  }
+  .tables :is(th, td):last-child {
+    text-align: right;
+  }
+
   .days {
     background: var(--color-sun);
   }
@@ -690,6 +839,27 @@
 }
 
 @media (max-width: 760px) {
+  .pack {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .pack li {
+    grid-column: span 2;
+    min-height: 9.5rem;
+    padding: 0.5rem;
+  }
+  .pack li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .pack svg {
+    max-width: 6rem;
+  }
+  .machine dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .sneezes ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem 1rem;
