@@ -4,6 +4,9 @@ import { SneezeLog, SneezePebble } from "@/components/sneezes";
 import type { Sneeze } from "@/lib/sneeze";
 import {
   CHEEKS_ADDRESS,
+  EXPLORER,
+  LIVE,
+  TOKEN_ADDRESS,
   Practice,
   RULES,
   crewCut,
@@ -21,16 +24,15 @@ const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 export function Cheeks() {
-  const live = CHEEKS_ADDRESS !== "";
   return (
     <section id="cheeks" className="cheeks">
       <div className="in">
         <div className="split">
           <h2>One sneeze for everybody</h2>
           <p>
-            {live
+            {LIVE
               ? "Every PIMU trade drops ETH into"
-              : "PIMU is not out yet. Once it is, every trade will drop ETH into"}{" "}
+              : "PIMU is on its way to Robinhood Chain. From the first trade on, ETH drops into"}{" "}
             one pair of cheeks. When they are full, the nose itches. Burn PIMU to hold it in, or to
             tickle it out. Then the ETH lands on everyone who tucked PIMU in.
           </p>
@@ -46,7 +48,8 @@ export function Cheeks() {
             <b>PIMU can fall to zero.</b> Nobody promises you a profit.
           </li>
         </ul>
-        {live ? (
+        {LIVE ? <Contract /> : null}
+        {LIVE ? (
           <Suspense fallback={<p>Reading the chain…</p>}>
             <Live />
           </Suspense>
@@ -56,6 +59,33 @@ export function Cheeks() {
         <Rules />
       </div>
     </section>
+  );
+}
+
+/** The one real address, easy to copy. */
+function Contract() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="contract">
+      <p>
+        <b>PIMU contract address</b>
+        <code>{TOKEN_ADDRESS}</code>
+      </p>
+      <button
+        type="button"
+        className="btn"
+        onClick={() =>
+          navigator.clipboard.writeText(TOKEN_ADDRESS).then(
+            () => setCopied(true),
+            () => setCopied(false),
+          )
+        }
+      >
+        {copied ? "Copied" : "Copy address"}
+      </button>
+      <a href={`${EXPLORER}/token/${TOKEN_ADDRESS}`}>Token on the explorer</a>
+      <a href={`${EXPLORER}/address/${CHEEKS_ADDRESS}`}>Cheeks contract</a>
+    </div>
   );
 }
 

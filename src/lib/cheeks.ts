@@ -5,10 +5,23 @@
 
 import type { Sneeze } from "./sneeze.ts";
 
-/** The deployed PimuCheeks contract. Empty until launch: the page then offers a practice round only. */
-export const CHEEKS_ADDRESS: string = import.meta.env?.VITE_CHEEKS_ADDRESS ?? "";
+/**
+ * Launch day: fill in these three and push. Check on the chain first that CHEEKS.token() is TOKEN and
+ * that Pons pays the token's creator fees to CHEEKS.
+ */
+const CHEEKS = "";
+const TOKEN = "";
+const CHEEKS_BLOCK = "0";
+
+/** The deployed PimuCheeks contract. */
+export const CHEEKS_ADDRESS: string = import.meta.env?.VITE_CHEEKS_ADDRESS ?? CHEEKS;
+/** The PIMU token launched on Pons. */
+export const TOKEN_ADDRESS: string = import.meta.env?.VITE_TOKEN_ADDRESS ?? TOKEN;
+/** Both are needed. Until then the page says PIMU is on its way and offers a practice round. */
+export const LIVE = CHEEKS_ADDRESS !== "" && TOKEN_ADDRESS !== "";
+export const EXPLORER = "https://robinhoodchain.blockscout.com";
 /** The block the contract was deployed in. The list of sneezes is read from here on. */
-export const FROM_BLOCK: string = import.meta.env?.VITE_CHEEKS_FROM ?? "0";
+export const FROM_BLOCK: string = import.meta.env?.VITE_CHEEKS_FROM ?? CHEEKS_BLOCK;
 export const RPC_URL: string =
   import.meta.env?.VITE_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com";
 
