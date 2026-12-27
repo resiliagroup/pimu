@@ -2,7 +2,7 @@
 
 Five pebbles for PIMU. A paid game of chance.
 
-**Status: tested here, not audited, never run on Robinhood Chain, no screen on the site. Selling is off until the seller wallet turns it on. Do not turn it on before a gambling lawyer has approved it for each country it is offered in.**
+**Status: tested here, not audited, never run on Robinhood Chain. The site has a practice page at `/packs` with made-up PIMU only. Selling is off until the seller wallet turns it on. Do not turn it on before a gambling lawyer has approved it for each country it is offered in.**
 
 | | |
 |---|---|
