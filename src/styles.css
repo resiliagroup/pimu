@@ -1097,6 +1097,14 @@
 }
 
 @media (max-width: 400px) {
+  .nav {
+    padding-inline: 1rem;
+  }
+  .nav nav {
+    gap: 0.75rem;
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
   .mark span {
     position: absolute;
     clip-path: inset(50%);
