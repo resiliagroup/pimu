@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pimu, useEased, type Mood } from "@/components/pimu";
+import { SneezeLog, SneezePebble } from "@/components/sneezes";
+import type { Sneeze } from "@/lib/sneeze";
 import {
   CHEEKS_ADDRESS,
   Practice,
@@ -150,6 +152,7 @@ function PracticeRound() {
   const round = useRef<Practice | null>(null);
   const [view, setView] = useState<CheeksView | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [kept, setKept] = useState<Sneeze[]>([]);
 
   useEffect(() => {
     if (!playing) return;
@@ -162,13 +165,17 @@ function PracticeRound() {
       game.advance(Math.min(1, (now - last) / 1000) * speed);
       last = now;
       setView(game.view());
-      if (game.phase === "sneezed") setPlaying(false);
+      if (game.sneezed) {
+        const sneeze = game.sneezed;
+        setKept((all) => [...all, sneeze]);
+        setPlaying(false);
+      }
     }, 100);
     return () => window.clearInterval(timer);
   }, [playing]);
 
   const start = () => {
-    round.current = new Practice();
+    round.current = new Practice(Math.random, kept.length + 1);
     setView(round.current.view());
     setPlaying(true);
   };
@@ -207,6 +214,14 @@ function PracticeRound() {
           </ul>
         ) : (
           <div role="status">
+            {game?.sneezed ? (
+              <div className="won">
+                <SneezePebble sneeze={game.sneezed} />
+                <p>
+                  <b>A pebble for you.</b> No other sneeze leaves this one.
+                </p>
+              </div>
+            ) : null}
             {game?.result ? (
               <p className="result">
                 {eth(game.result.pot)} flew out. Your PIMU caught {eth(game.result.cheeks)}
@@ -221,6 +236,7 @@ function PracticeRound() {
           </div>
         )}
       </Stage>
+      <SneezeLog sneezes={kept} practice />
     </>
   );
 }

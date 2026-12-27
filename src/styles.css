@@ -397,6 +397,60 @@
     padding: 0 1.25rem;
     font-size: 1.1875rem;
   }
+  .won {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .won svg {
+    flex: none;
+    width: 7.5rem;
+    border-radius: 1.75rem;
+    background: var(--color-lilac);
+    animation: pop 0.35s ease-out;
+  }
+  .sneezes {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 6px solid var(--color-cream);
+  }
+  .sneezes h3 {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .sneezes > p {
+    max-width: 46rem;
+    margin-top: 0.75rem;
+  }
+  .sneezes ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .sneezes li {
+    display: grid;
+    align-content: start;
+    gap: 0.1rem;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .sneezes li svg {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    border-radius: 2rem;
+    background: var(--color-lilac);
+  }
+  .sneezes li b {
+    font-size: 1.3125rem;
+  }
+  .sneezes em {
+    font-style: normal;
+    font-weight: 800;
+    color: var(--color-sun);
+  }
   .rules {
     max-width: 52rem;
     margin-top: 3rem;
@@ -623,6 +677,10 @@
 }
 
 @media (max-width: 760px) {
+  .sneezes ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+  }
   .nav {
     gap: 0.5rem;
   }

@@ -10,7 +10,8 @@ import {
   type Address,
   type EIP1193Provider,
 } from "viem";
-import { CHEEKS_ADDRESS, RPC_URL, type CheeksView } from "@/lib/cheeks";
+import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, type CheeksView } from "@/lib/cheeks";
+import { sneezesFrom, type Log, type Sneeze } from "@/lib/sneeze";
 
 declare global {
   interface Window {
@@ -240,4 +241,59 @@ const PLAIN: [string, string][] = [
 export function plainError(error: unknown) {
   const text = error instanceof Error ? error.message : String(error);
   return PLAIN.find(([key]) => text.includes(key))?.[1] ?? text.split("\n")[0];
+}
+
+const events = parseAbi([
+  "event Tucked(address indexed who, uint256 amount)",
+  "event Untucked(address indexed who, uint256 amount)",
+  "event Held(address indexed who, uint256 burned, uint256 endsAt)",
+  "event Tickled(address indexed who, uint256 burned, uint256 endsAt)",
+  "event Achoo(uint256 indexed breath, uint256 pot, uint256 nextCapacity)",
+]);
+
+const seen: Log[] = [];
+let nextBlock = BigInt(FROM_BLOCK);
+let reading: Promise<void> | null = null;
+
+/** Reads new events only. Nodes limit how much one question may cover, so a refused range is halved. */
+async function readNew() {
+  const last = await reader.getBlockNumber();
+  let span = last - nextBlock + 1n;
+  let asked = 0;
+  while (nextBlock <= last) {
+    if (++asked > 80) throw new Error("Too much history for this node.");
+    const to = nextBlock + span - 1n > last ? last : nextBlock + span - 1n;
+    let logs;
+    try {
+      logs = await reader.getLogs({
+        address: cheeks.address,
+        events,
+        fromBlock: nextBlock,
+        toBlock: to,
+        strict: true,
+      });
+    } catch (error) {
+      if (span <= 1000n) throw error;
+      span /= 2n;
+      continue;
+    }
+    for (const log of logs) {
+      const args = log.args as { who?: string; amount?: bigint; burned?: bigint; pot?: bigint };
+      seen.push({
+        name: log.eventName,
+        who: args.who,
+        amount: args.amount ?? args.burned ?? args.pot ?? 0n,
+        tx: log.transactionHash,
+      });
+    }
+    nextBlock = to + 1n;
+  }
+}
+
+export async function readSneezes(me?: Address): Promise<Sneeze[]> {
+  reading ??= readNew().finally(() => {
+    reading = null;
+  });
+  await reading;
+  return sneezesFrom(seen, me);
 }
