@@ -2,7 +2,7 @@
 
 One pair of cheeks shared by every PIMU holder. Pons sends the creator's trading fees here; Pimu sneezes them back out.
 
-**Status: tested here, not audited, never run on Robinhood Chain. Do not launch with it before both.**
+**Status: tested here, not audited. A rehearsal with a worthless token on Robinhood Chain covered tucking in, taking out, claiming from Pons and paying marketing, with slower timings than these. A sneeze on the chain is still to be rehearsed.**
 
 ## The rules
 
@@ -11,10 +11,10 @@ One pair of cheeks shared by every PIMU holder. Pons sends the creator's trading
 | Fees | 3% per trade: 1% Pons fee and 2% creator tax. 2.7% of volume reaches this contract |
 | Split | a fixed part to marketing (`marketingBps`, at most 40%), the rest to the pot |
 | Tuck in | any time except during an itch ("Mouth full."). Take out any time, no fee |
-| Itch | starts when the pot reaches `capacity` (first 0.25 ETH), at least 1 hour after the last sneeze; after 7 days even if not full |
-| Hold it in / tickle | burn PIMU to move the 30 minute countdown by 5 minutes. First move 2,000 PIMU, each one 15% more. Ends within 3 hours |
+| Itch | starts when the pot reaches `capacity` (first 0.05 ETH), at least 30 minutes after the last sneeze; after 24 hours a pot of 0.005 ETH is enough. Needs 0.5% of supply tucked in for an hour, or the same in amount × time |
+| Hold it in / tickle | burn PIMU to move the 10 minute countdown by 2 minutes. First move 2,000 PIMU, each one 15% more. Ends within 1 hour |
 | Sneeze | 90% to holders by amount × time, 10% to the crew by PIMU burned. No crew, 100% to holders |
-| After | everyone's time restarts at zero. Filled within 6 hours: next capacity +50%. Slower than 2 days: −33% |
+| After | everyone's time restarts at zero. Sneezed again within 1 hour: next capacity +50%. Slower than 12 hours: −33%, never below 0.02 ETH |
 
 No owner, no pause, no upgrade, no way to withdraw the pot or anyone's tokens. The deployer can only join the contract to its token, once. The marketing wallet can only move its own share.
 
@@ -34,4 +34,4 @@ No owner, no pause, no upgrade, no way to withdraw the pot or anyone's tokens. T
 
 ## Tests
 
-`forge install foundry-rs/forge-std && forge test`: 22 tests, among them random crowds of six over 30,000 calls per property, compared with a slow reference that recomputes every payout.
+`forge install foundry-rs/forge-std && forge test`: 24 tests, among them random crowds of six over 30,000 calls per property, compared with a slow reference that recomputes every payout.

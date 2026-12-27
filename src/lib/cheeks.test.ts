@@ -7,7 +7,7 @@ const seeded = (seed: number) => () => {
   return seed / 2147483647;
 };
 const toItch = (game: Practice) => {
-  for (let i = 0; i < 5000 && game.phase === "filling"; i++) game.advance(10);
+  for (let i = 0; i < 50_000 && game.phase === "filling"; i++) game.advance(1);
 };
 
 test("every practice round fills, itches and sneezes inside the limits", () => {
@@ -32,7 +32,7 @@ test("every practice round fills, itches and sneezes inside the limits", () => {
 test("a move costs 15% more each time and cannot go past the limits", () => {
   const game = new Practice(seeded(7));
   toItch(game);
-  assert.equal(game.can("hold"), false); // already at 30 minutes
+  assert.equal(game.can("hold"), false); // already at 10 minutes
   assert.equal(game.play("tickle"), true);
   assert.equal(Math.round(game.moveCost), 2300);
   assert.equal(game.myBurned, 2000);

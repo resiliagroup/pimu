@@ -26,12 +26,12 @@ export const RPC_URL: string =
   import.meta.env?.VITE_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com";
 
 export const RULES = {
-  window: 30 * 60,
-  step: 5 * 60,
-  lastCall: 2 * 60,
-  maxItch: 3 * 3600,
-  minBreath: 3600,
-  firstCapacity: 0.25,
+  window: 10 * 60,
+  step: 2 * 60,
+  lastCall: 60,
+  maxItch: 3600,
+  minBreath: 30 * 60,
+  firstCapacity: 0.05,
   firstCost: 2_000,
   costGrowth: 1.15,
   crewShare: 0.1,
@@ -115,10 +115,10 @@ export class Practice {
   }
 
   private trade() {
-    const size = 0.05 + this.random() ** 2 * 1.6;
+    const size = 0.02 + this.random() ** 2 * 0.6;
     const fee = size * 0.027 * 0.7;
     this.pot += fee;
-    this.nextTrade = this.now + 20 + this.random() * (this.phase === "filling" ? 160 : 500);
+    this.nextTrade = this.now + 20 + this.random() * (this.phase === "filling" ? 160 : 170);
     this.say(`A ${size.toFixed(2)} ETH trade dropped ${fee.toFixed(4)} ETH in`);
   }
 
@@ -126,7 +126,7 @@ export class Practice {
     this.phase = "itching";
     this.end = this.now + RULES.window;
     this.limit = this.now + RULES.maxItch;
-    this.nextCrowd = this.now + 60;
+    this.nextCrowd = this.now + 20;
     this.say("Mouth full. The nose itches");
   }
 
@@ -137,7 +137,7 @@ export class Practice {
       const first: Move = this.random() < 0.5 ? "hold" : "tickle";
       if (!this.shift(first)) this.shift(first === "hold" ? "tickle" : "hold");
     }
-    this.nextCrowd = this.now + 25 + this.random() * 170;
+    this.nextCrowd = this.now + 10 + this.random() * 60;
   }
 
   private target(move: Move) {

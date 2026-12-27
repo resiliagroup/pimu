@@ -29,8 +29,8 @@ contract CheeksTest is Base {
         tuck(a, 10 * M); vm.warp(block.timestamp + 1 hours); tuck(b, 10 * M); vm.warp(block.timestamp + 1 hours);
         fill(); assertGt(c.itchEnd(), 0); uint256 pot = c.pot(); assertApproxEqAbs(c.marketingOwed(), pot * 3 / 7, 10);
         finish(); assertEq(c.breath(), 1); assertEq(c.pot(), 0);
-        // a: 2.5 h, b: 1.5 h
-        assertApproxEqAbs(collect(a), pot * 5 / 8, 1e6); assertApproxEqAbs(collect(b), pot * 3 / 8, 1e6);
+        // a: 130 min, b: 70 min
+        assertApproxEqAbs(collect(a), pot * 13 / 20, 1e6); assertApproxEqAbs(collect(b), pot * 7 / 20, 1e6);
         assertEq(collect(a), 0);
         vm.warp(block.timestamp + 1 hours); assertApproxEqAbs(c.shareOf(a), 0.5e18, 1e3); // everyone equal again
     }
@@ -39,25 +39,37 @@ contract CheeksTest is Base {
         vm.prank(b); vm.expectRevert(PimuCheeks.MouthFull.selector); c.tuck(M);
         vm.prank(a); c.untuck(4 * M); assertEq(c.tuckedBy(a), 6 * M);
     }
-    function test_noItchBeforeAnHour_orWithoutHolders() public {
+    function test_noItchTooSoon_orWithoutHolders() public {
         fees(5 ether); c.poke(); assertEq(c.itchEnd(), 0); vm.warp(block.timestamp + 30 days); c.poke(); assertEq(c.itchEnd(), 0);
         tuck(a, 10 * M); c.poke(); assertEq(c.itchEnd(), 0); // 1 second of holding cannot take the pot
-        vm.warp(block.timestamp + 1 hours); c.poke(); assertGt(c.itchEnd(), 0);
+        vm.warp(block.timestamp + 30 minutes); c.poke(); assertGt(c.itchEnd(), 0);
     }
-    function test_sevenDaysIsEnough() public {
-        tuck(a, 10 * M); fees(0.03 ether); vm.warp(block.timestamp + 7 days - 1); c.poke(); assertEq(c.itchEnd(), 0);
+    /// The live schedule: with money and holders ready, the second sneeze is at least 40 minutes after the first.
+    function test_atLeastFortyMinutesApart() public {
+        tuck(a, 50 * M); vm.warp(block.timestamp + 2 hours); fill(); finish(); uint256 first = c.lastSneeze();
+        fees(1 ether); vm.warp(first + 30 minutes - 1); c.poke(); assertEq(c.itchEnd(), 0);
+        vm.warp(first + 30 minutes); c.poke(); assertEq(c.itchEnd(), first + 40 minutes); finish(); assertEq(c.breath(), 2);
+    }
+    /// Nobody may walk into forgotten fees with a big bag, close the door and take them.
+    function test_lateBagWaitsForWeight() public {
+        fees(1 ether); vm.warp(block.timestamp + 3 days); tuck(a, 100 * M);
+        vm.warp(block.timestamp + 3 minutes - 1); c.poke(); assertEq(c.itchEnd(), 0);
+        vm.warp(block.timestamp + 1); c.poke(); assertGt(c.itchEnd(), 0);
+    }
+    function test_aDayIsEnough() public {
+        tuck(a, 10 * M); fees(0.01 ether); vm.warp(block.timestamp + 1 days - 1); c.poke(); assertEq(c.itchEnd(), 0);
         vm.warp(block.timestamp + 1); c.poke(); assertGt(c.itchEnd(), 0); finish(); assertEq(c.breath(), 1);
-        assertEq(c.capacity(), uint256(0.25 ether) * 2 / 3);
+        assertEq(c.capacity(), uint256(0.05 ether) * 2 / 3);
     }
     function test_holdAndTickle_burnAndMoveTheClock() public {
         tuck(a, 10 * M); vm.warp(block.timestamp + 2 hours); fill(); uint256 t = block.timestamp; uint256 e = c.itchEnd();
-        assertEq(e, t + 30 minutes);
+        assertEq(e, t + 10 minutes);
         vm.prank(b); vm.expectRevert(PimuCheeks.CannotMoveFurther.selector); c.holdItIn(type(uint256).max);
-        vm.prank(b); c.tickle(2e21); assertEq(c.itchEnd(), e - 5 minutes); assertEq(token.balanceOf(dead), 2e21);
+        vm.prank(b); c.tickle(2e21); assertEq(c.itchEnd(), e - 2 minutes); assertEq(token.balanceOf(dead), 2e21);
         vm.prank(b); vm.expectRevert(PimuCheeks.TooExpensive.selector); c.holdItIn(2e21);
         vm.prank(a); c.holdItIn(2.3e21); assertEq(c.itchEnd(), e); assertEq(token.balanceOf(dead), 4.3e21);
-        for (uint256 i; i < 6; i++) { vm.prank(b); c.tickle(type(uint256).max); }
-        assertEq(c.itchEnd(), t + 2 minutes); vm.prank(b); vm.expectRevert(PimuCheeks.CannotMoveFurther.selector); c.tickle(type(uint256).max);
+        for (uint256 i; i < 5; i++) { vm.prank(b); c.tickle(type(uint256).max); }
+        assertEq(c.itchEnd(), t + 1 minutes); vm.prank(b); vm.expectRevert(PimuCheeks.CannotMoveFurther.selector); c.tickle(type(uint256).max);
     }
     function test_crewSharesATenthByWhatTheyBurned() public {
         tuck(a, 10 * M); vm.warp(block.timestamp + 2 hours); fill(); uint256 pot = c.pot();
@@ -69,7 +81,7 @@ contract CheeksTest is Base {
         assertApproxEqAbs(collect(a), pot - x + pot2 - pot2 / 10, 1e6);
     }
     function test_itCannotBeHeldForever() public {
-        tuck(a, 10 * M); vm.warp(block.timestamp + 2 hours); fill(); uint256 limit = block.timestamp + 3 hours; uint256 n;
+        tuck(a, 10 * M); vm.warp(block.timestamp + 2 hours); fill(); uint256 limit = block.timestamp + 1 hours; uint256 n;
         while (true) {
             vm.warp(c.itchEnd() - 1); vm.prank(b); try c.holdItIn(type(uint256).max) { n++; } catch { break; }
         }
@@ -80,9 +92,10 @@ contract CheeksTest is Base {
         vm.prank(b); assertFalse(c.holdItIn(type(uint256).max)); assertEq(c.breath(), 1); assertEq(token.balanceOf(dead), 0);
     }
     function test_cheeksGrowAndShrink() public {
-        tuck(a, 10 * M); vm.warp(block.timestamp + 2 hours); fill(); finish(); assertEq(c.capacity(), 0.375 ether);
-        vm.warp(block.timestamp + 1 days); fill(); finish(); assertEq(c.capacity(), 0.375 ether);
-        vm.warp(block.timestamp + 3 days); fill(); finish(); assertEq(c.capacity(), 0.25 ether);
+        tuck(a, 10 * M); vm.warp(block.timestamp + 45 minutes); fill(); finish(); assertEq(c.capacity(), 0.075 ether);
+        vm.warp(block.timestamp + 6 hours); fill(); finish(); assertEq(c.capacity(), 0.075 ether);
+        vm.warp(block.timestamp + 13 hours); fill(); finish(); assertEq(c.capacity(), 0.05 ether);
+        for (uint256 i; i < 5; i++) { vm.warp(block.timestamp + 13 hours); fill(); finish(); } assertEq(c.capacity(), 0.02 ether);
     }
     function test_splittingWalletsGainsNothing() public {
         tuck(a, 50 * M); for (uint160 i = 1; i <= 50; i++) { address w = address(0x9000 + i); vm.prank(b); token.transfer(w, M); vm.startPrank(w); token.approve(address(c), M); c.tuck(M); vm.stopPrank(); }
@@ -133,7 +146,7 @@ contract CheeksTest is Base {
     function testFuzz_splitIsFair(uint96 x, uint96 y, uint32 wait1, uint32 wait2, uint96 income) public {
         uint256 A = bound(x, 5 * M, 200 * M); uint256 B = bound(y, 1, 200 * M); uint256 w1 = bound(wait1, 0, 30 days); uint256 w2 = bound(wait2, 1 hours, 6 days);
         tuck(a, A); vm.warp(block.timestamp + w1); tuck(b, B); vm.warp(block.timestamp + w2);
-        fees(bound(income, 0.5 ether, 1e5 ether)); c.poke(); uint256 pot = c.pot(); finish(); uint256 t2 = w2 + 30 minutes;
+        fees(bound(income, 0.5 ether, 1e5 ether)); c.poke(); uint256 pot = c.pot(); finish(); uint256 t2 = w2 + 10 minutes;
         uint256 W = A * (w1 + t2) + B * t2; uint256 ga = collect(a); uint256 gb = collect(b);
         assertLe(ga + gb, pot); assertApproxEqRel(ga, pot * (A * (w1 + t2)) / W, 1e9); assertApproxEqAbs(gb, pot * (B * t2) / W, 1e12);
     }
@@ -159,9 +172,9 @@ contract Handler is Test {
         for (uint256 i; i < N; i++) { due[i] += paid * (held[i] * block.timestamp - off[i]) / W; off[i] = held[i] * block.timestamp; }
         last = block.timestamp; sneezed++;
     }
-    function minutesPass(uint256 s) public { vm.warp(block.timestamp + bound(s, 1, 10 minutes)); }
-    function wait(uint256 s) public { vm.warp(block.timestamp + bound(s, 1, 9 hours)); }
-    function longWait(uint256 s) public { vm.warp(block.timestamp + bound(s, 1 days, 8 days)); }
+    function minutesPass(uint256 s) public { vm.warp(block.timestamp + bound(s, 1, 4 minutes)); }
+    function wait(uint256 s) public { vm.warp(block.timestamp + bound(s, 1, 2 hours)); }
+    function longWait(uint256 s) public { vm.warp(block.timestamp + bound(s, 6 hours, 2 days)); }
     function trade(uint256 v) public { v = bound(v, 0, 2 ether); vm.deal(address(this), v); escrow.credit{value: v}(address(c)); income += v; }
     function gift(uint256 v) public { v = bound(v, 0, 0.1 ether); vm.deal(address(this), v); (bool ok,) = address(c).call{value: v}(""); require(ok); income += v; }
     function poke() public mirror { c.poke(); }
@@ -185,7 +198,7 @@ contract Invariants is Base {
     }
     function _got() private view returns (uint256 g) { for (uint256 i; i < 6; i++) g += h.got(i); }
     function invariant_sameAsSlowReference() public view { for (uint256 i; i < 6; i++) assertApproxEqAbs(h.got(i) + c.owedTo(h.w(i)), h.due(i), 1e9); }
-    function invariant_clockWithinLimits() public view { if (c.itchEnd() != 0) { assertLe(c.itchEnd(), c.itchLimit()); } assertLe(c.capacity(), 50 ether); assertGe(c.capacity(), 0.05 ether); }
+    function invariant_clockWithinLimits() public view { if (c.itchEnd() != 0) { assertLe(c.itchEnd(), c.itchLimit()); } assertLe(c.capacity(), 50 ether); assertGe(c.capacity(), 0.02 ether); }
     /// Anyone can always leave with everything.
     function afterInvariant() public { escrow.setBroken(true); for (uint256 i; i < 6; i++) { uint256 x = h.held(i); address u = h.w(i); uint256 before = token.balanceOf(u); vm.startPrank(u); if (x > 0) c.untuck(x); c.collect(u); vm.stopPrank(); assertEq(token.balanceOf(u), before + x); } assertEq(token.balanceOf(address(c)), 0); }
 }

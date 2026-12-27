@@ -10,7 +10,7 @@ import {
   type Address,
   type EIP1193Provider,
 } from "viem";
-import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, type CheeksView } from "@/lib/cheeks";
+import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, RULES, type CheeksView } from "@/lib/cheeks";
 import { sneezesFrom, type Log, type Sneeze } from "@/lib/sneeze";
 
 declare global {
@@ -68,7 +68,12 @@ const reader = createPublicClient({
   pollingInterval: 1000,
 });
 
-const RULE = { window: 1800n, step: 300n, lastCall: 120n };
+const RULE = {
+  window: BigInt(RULES.window),
+  step: BigInt(RULES.step),
+  lastCall: BigInt(RULES.lastCall),
+  minBreath: BigInt(RULES.minBreath),
+};
 
 export type LiveView = CheeksView & {
   owed: number;
@@ -161,7 +166,7 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
     breath: Number(breath),
     due: over
       ? "sneeze"
-      : !itching && full >= capacity && now >= lastSneeze + 3600n
+      : !itching && full >= capacity && now >= lastSneeze + RULE.minBreath
         ? "fees"
         : null,
   };

@@ -47,23 +47,23 @@ interface IPonsLaunchFactory {
 contract PimuCheeks {
     // ------------------------------------------------------------------ rules, fixed forever
 
-    uint256 public constant MIN_BREATH = 1 hours; // no sneeze sooner than this after the last one
-    uint256 public constant MAX_BREATH = 7 days; // after this the nose itches even if not full
-    uint256 public constant WINDOW = 30 minutes; // countdown when the itch starts, and its longest value
-    uint256 public constant STEP = 5 minutes; // one hold or one tickle
-    uint256 public constant LAST_CALL = 2 minutes; // a tickle always leaves this much time to answer
-    uint256 public constant MAX_ITCH = 3 hours; // it can be held in this long, no longer
+    uint256 public constant MIN_BREATH = 30 minutes; // no sneeze sooner than this after the last one
+    uint256 public constant MAX_BREATH = 1 days; // after this the nose itches even if not full
+    uint256 public constant WINDOW = 10 minutes; // countdown when the itch starts, and its longest value
+    uint256 public constant STEP = 2 minutes; // one hold or one tickle
+    uint256 public constant LAST_CALL = 1 minutes; // a tickle always leaves this much time to answer
+    uint256 public constant MAX_ITCH = 1 hours; // it can be held in this long, no longer
 
-    uint256 public constant FIRST_CAPACITY = 0.25 ether;
-    uint256 public constant MIN_CAPACITY = 0.05 ether;
+    uint256 public constant FIRST_CAPACITY = 0.05 ether;
+    uint256 public constant MIN_CAPACITY = 0.02 ether;
     uint256 public constant MAX_CAPACITY = 50 ether;
-    uint256 public constant MIN_POT = 0.01 ether;
-    uint256 public constant FAST = 6 hours; // filled quicker than this: the cheeks grow by half
-    uint256 public constant SLOW = 2 days; // slower than this: they shrink by a third
+    uint256 public constant MIN_POT = 0.005 ether;
+    uint256 public constant FAST = 1 hours; // filled quicker than this: the cheeks grow by half
+    uint256 public constant SLOW = 12 hours; // slower than this: they shrink by a third
 
     uint256 public constant FIRST_COST = 2_000e18; // PIMU burned by the first move of an itch
     uint256 public constant CREW_BPS = 1_000; // part of each sneeze for those who moved the clock
-    uint256 public constant MIN_WEIGHT = 5_000_000e18 * MIN_BREATH; // half a percent of supply for an hour
+    uint256 public constant MIN_WEIGHT = 5_000_000e18 * 1 hours; // half a percent of supply for an hour
     uint256 public constant MAX_MARKETING_BPS = 4_000;
     address public constant BURN = 0x000000000000000000000000000000000000dEaD;
 

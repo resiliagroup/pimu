@@ -104,7 +104,7 @@ export function Stage({
   const level = Math.min(1, view.pot / view.capacity);
   const full = useEased(level);
   const itching = view.phase === "itching";
-  const close = itching && view.secondsLeft <= 5 * 60;
+  const close = itching && view.secondsLeft <= RULES.step;
   const mood: Mood =
     view.phase === "sneezed"
       ? "sneeze"
@@ -149,7 +149,7 @@ export function Stage({
             aria-disabled={busy || !view.canHold}
             onClick={() => !busy && view.canHold && onMove("hold")}
           >
-            Hold it in<small>+5:00</small>
+            Hold it in<small>+{clock(RULES.step)}</small>
           </button>
           <button
             type="button"
@@ -157,7 +157,7 @@ export function Stage({
             aria-disabled={busy || !view.canTickle}
             onClick={() => !busy && view.canTickle && onMove("tickle")}
           >
-            Tickle<small>−5:00</small>
+            Tickle<small>−{clock(RULES.step)}</small>
           </button>
         </div>
         <p className="cost">
@@ -201,8 +201,8 @@ function PracticeRound() {
     const timer = window.setInterval(() => {
       const game = round.current!;
       const now = performance.now();
-      // A real second is a minute while filling and half a minute during the itch.
-      const speed = game.phase === "filling" ? 60 : 30;
+      // A real second is half a minute while filling and ten seconds during the itch.
+      const speed = game.phase === "filling" ? 30 : 10;
       game.advance(Math.min(1, (now - last) / 1000) * speed);
       last = now;
       setView(game.view());
@@ -239,7 +239,7 @@ function PracticeRound() {
   return (
     <>
       <p className="badge">
-        Practice round. The crowd and the money are made up, and half an hour passes in a minute.
+        Practice round. The crowd and the money are made up, and ten minutes pass in one.
       </p>
       <Stage
         view={view ?? idle}
@@ -303,11 +303,12 @@ function Rules() {
           starts again at zero.
         </li>
         <li>
-          The first itch comes at 0.25 ETH. Cheeks that fill within six hours grow by half, slow
-          ones shrink by a third.
+          The first itch comes at 0.05 ETH, and at least 30 minutes pass between a sneeze and the
+          next itch. Cheeks that sneeze again within an hour grow by half. If it takes longer than
+          12 hours, they shrink by a third.
         </li>
-        <li>If a week passes without a sneeze, a pot of 0.01 ETH is enough to start the itch.</li>
-        <li>An itch starts at 30 minutes and is over within 3 hours, whatever anyone burns.</li>
+        <li>If a day passes without a sneeze, a pot of 0.005 ETH is enough to start the itch.</li>
+        <li>An itch starts at 10 minutes and is over within an hour, whatever anyone burns.</li>
         <li>
           The people who burned PIMU are the crew. They share a tenth of the sneeze by what each one
           burned. With no crew, that tenth goes to everyone tucked in.
