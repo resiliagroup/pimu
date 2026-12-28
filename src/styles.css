@@ -513,17 +513,111 @@
     padding: 0 1.25rem;
     font-size: 1.1875rem;
   }
-  .wallet a.btn {
-    text-decoration: none;
+  .btn.connect {
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-width: 5px;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
   }
-  .wallet .btn img {
-    margin-right: 0.625rem;
-    border-radius: 0.5rem;
+  .btn.connect img {
+    border-radius: 0.4rem;
   }
-  .plain {
-    min-height: 2.75rem;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+  .nav:has(.connect) nav {
+    margin-left: auto;
+  }
+  .wallets {
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 6px solid var(--color-ink);
+    border-radius: 2.25rem;
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .wallets::backdrop {
+    background: rgb(23 19 31 / 0.72);
+  }
+  .wallets > div {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  .wallets header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .wallets h2 {
+    font-size: 2rem;
+  }
+  .wallets header button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+  }
+  .wallets header path {
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .wallets ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .wallets li > * {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 4.25rem;
+    padding: 0.5rem 1.25rem 0.5rem 0.75rem;
+    border: 5px solid var(--color-ink);
+    border-radius: 1.5rem;
+    background: #fff;
+    font-size: 1.25rem;
+    text-align: left;
+  }
+  .wallets li small {
+    margin-left: auto;
+    font-size: 1rem;
+  }
+  .wallets img,
+  .wallets i {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+  }
+  .wallets i {
+    display: grid;
+    place-items: center;
+    background: var(--color-lilac);
+    font-style: normal;
+    font-weight: 800;
+  }
+  .wallets p {
+    font-size: 1.0625rem;
+  }
+  .wallets p[role="status"] {
+    font-weight: 800;
+  }
+  .wallets p[role="status"]:empty {
+    display: none;
+  }
+  .wallets .mine {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: 1.25rem;
+  }
+  .wallets .mine b {
+    display: block;
   }
   .won {
     display: flex;
@@ -959,6 +1053,9 @@
   .action:not([aria-disabled="true"]):hover {
     background: var(--color-sun);
   }
+  .wallets li > *:hover {
+    background: var(--color-sun);
+  }
   .social a:hover {
     background: var(--color-sun);
   }
@@ -988,6 +1085,9 @@
 }
 
 @media (max-width: 760px) {
+  .nav:has(.connect) nav a:last-child {
+    display: none;
+  }
   .steps,
   .words dl,
   .totals {

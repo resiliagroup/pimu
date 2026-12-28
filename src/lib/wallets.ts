@@ -56,14 +56,19 @@ export function watchWallets(onChange: (wallets: Wallet[]) => void) {
   };
 }
 
-/** Links that open this page inside a wallet's own browser. Needed on phones, where wallets are apps. */
+/** On a phone, links that open this page in the wallet's own browser. On a computer, where to get it. */
 export function walletLinks(url: string) {
   const inOkx = `okx://wallet/dapp/url?dappUrl=${encodeURIComponent(url)}`;
   return [
-    { name: "MetaMask", href: `https://link.metamask.io/dapp/${url.replace(/^https?:\/\//, "")}` },
+    {
+      name: "MetaMask",
+      href: `https://link.metamask.io/dapp/${url.replace(/^https?:\/\//, "")}`,
+      install: "https://metamask.io/download",
+    },
     {
       name: "OKX Wallet",
       href: `https://web3.okx.com/download?deeplink=${encodeURIComponent(inOkx)}`,
+      install: "https://web3.okx.com/download",
     },
   ];
 }

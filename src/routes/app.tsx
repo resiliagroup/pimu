@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CheeksApp } from "@/components/cheeks";
+import { WalletButton, WalletProvider } from "@/components/wallet";
+import { LIVE } from "@/lib/cheeks";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/app")({
 
 function App() {
   return (
-    <>
+    <WalletProvider>
       <header className="top">
         <div className="nav">
           <a className="mark" href="https://www.pimuko.xyz/">
@@ -27,9 +29,10 @@ function App() {
             <a href="https://www.pimuko.xyz/#cheeks">How it works</a>
             <a href="https://www.pimuko.xyz/">Front page</a>
           </nav>
+          {LIVE ? <WalletButton /> : null}
         </div>
       </header>
       <CheeksApp />
-    </>
+    </WalletProvider>
   );
 }
