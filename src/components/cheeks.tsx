@@ -112,7 +112,7 @@ export function Cheeks() {
         </div>
         {LIVE ? <LiveCheeks /> : null}
         <Steps />
-        <Practise />
+        {LIVE ? null : <Practise />}
         <Words />
         <Costs />
         <Rules />
@@ -170,7 +170,7 @@ export function CheeksApp() {
           </p>
         </div>
         {LIVE ? <LiveCheeks /> : null}
-        <Practise />
+        {LIVE ? null : <Practise />}
         <Words />
         <Costs />
         <Rules />

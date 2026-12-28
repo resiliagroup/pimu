@@ -59,7 +59,7 @@ function Home() {
           </a>
           <nav aria-label="Sections">
             <a href="#cheeks">Cheeks</a>
-            <a href="#practice">Practice</a>
+            {LIVE ? null : <a href="#practice">Practice</a>}
             <a href="#feed">Feed</a>
             <a href="#stickers">Stickers</a>
           </nav>
