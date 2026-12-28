@@ -86,7 +86,18 @@ function Costs() {
   );
 }
 
-/** On the front page: what it is, and the way into the app. */
+function LiveCheeks() {
+  return (
+    <>
+      <Contract />
+      <Suspense fallback={<p>Reading the chain…</p>}>
+        <Live />
+      </Suspense>
+    </>
+  );
+}
+
+/** On the front page: what it is, live as soon as PIMU is out, and the way into the app. */
 export function Cheeks() {
   return (
     <section id="cheeks" className="cheeks">
@@ -98,6 +109,7 @@ export function Cheeks() {
             You tuck in, wait, and collect. That is all.
           </p>
         </div>
+        {LIVE ? <LiveCheeks /> : null}
         <Steps />
         <div className="open">
           <a className="btn" href="/app">
@@ -105,12 +117,11 @@ export function Cheeks() {
           </a>
           <p>
             {LIVE
-              ? "See the cheeks live, tuck in, take out and collect."
+              ? "The same cheeks on a page of their own, with every word and rule explained."
               : "A practice round with made-up money. No wallet needed."}
           </p>
         </div>
         <Costs />
-        {LIVE ? <Contract /> : null}
       </div>
     </section>
   );
@@ -139,14 +150,7 @@ export function CheeksApp() {
             yours to collect.
           </p>
         </div>
-        {LIVE ? <Contract /> : null}
-        {LIVE ? (
-          <Suspense fallback={<p>Reading the chain…</p>}>
-            <Live />
-          </Suspense>
-        ) : (
-          <PracticeRound />
-        )}
+        {LIVE ? <LiveCheeks /> : <PracticeRound />}
         <section className="words">
           <h2>Pimu words, plain words</h2>
           <dl>

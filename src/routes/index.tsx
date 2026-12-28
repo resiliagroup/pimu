@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { Cheeks } from "@/components/cheeks";
+import { WalletButton, WalletProvider } from "@/components/wallet";
 import { EXPLORER, LIVE, TOKEN_ADDRESS } from "@/lib/cheeks";
 import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
 import {
@@ -46,7 +47,7 @@ const pebbleCount = (count: number) => `${count} ${count === 1 ? "pebble" : "peb
 function Home() {
   useEffect(loadPimu, []);
   return (
-    <>
+    <WalletProvider>
       <a className="skip" href="#feed">
         Skip to feeding
       </a>
@@ -62,6 +63,7 @@ function Home() {
             <a href="#feed">Feed</a>
             <a href="#stickers">Stickers</a>
           </nav>
+          {LIVE ? <WalletButton /> : null}
         </div>
       </header>
       <main>
@@ -74,7 +76,7 @@ function Home() {
         <Stickers />
         <Token />
       </main>
-    </>
+    </WalletProvider>
   );
 }
 
@@ -100,8 +102,8 @@ function Hero() {
             you know.
           </p>
           <div className="start">
-            <a className="btn" href="#feed">
-              Feed Pimu
+            <a className="btn" href={LIVE ? "#cheeks" : "#feed"}>
+              {LIVE ? "See the cheeks" : "Feed Pimu"}
             </a>
             <div className="social">
               {SOCIALS.map(({ name, href, path }) => (

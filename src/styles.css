@@ -513,6 +513,9 @@
     padding: 0 1.25rem;
     font-size: 1.1875rem;
   }
+  .start > .btn {
+    flex: none;
+  }
   .btn.connect {
     gap: 0.5rem;
     min-height: 3rem;
@@ -1085,7 +1088,7 @@
 }
 
 @media (max-width: 760px) {
-  .nav:has(.connect) nav a:last-child {
+  .nav:has(.connect) nav a:not(:first-child) {
     display: none;
   }
   .steps,
