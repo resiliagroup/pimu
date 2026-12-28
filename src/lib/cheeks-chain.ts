@@ -11,7 +11,7 @@ import {
   type EIP1193Provider,
 } from "viem";
 import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, RULES, type CheeksView } from "@/lib/cheeks";
-import { sneezesFrom, type Log, type Sneeze } from "@/lib/sneeze";
+import { flowFrom, sneezesFrom, type Flow, type Log, type Sneeze } from "@/lib/sneeze";
 
 export const chain = defineChain({
   id: 4663,
@@ -272,6 +272,9 @@ const events = parseAbi([
   "event Held(address indexed who, uint256 burned, uint256 endsAt)",
   "event Tickled(address indexed who, uint256 burned, uint256 endsAt)",
   "event Achoo(uint256 indexed breath, uint256 pot, uint256 nextCapacity)",
+  "event Itch(uint256 indexed breath, uint256 pot, uint256 endsAt)",
+  "event Swallowed(uint256 toPot, uint256 toMarketing)",
+  "event Collected(address indexed who, address to, uint256 amount)",
 ]);
 
 const seen: Log[] = [];
@@ -280,7 +283,8 @@ let reading: Promise<void> | null = null;
 
 /** Reads new events only. Nodes limit how much one question may cover, so a refused range is halved. */
 async function readNew() {
-  const last = await reader.getBlockNumber();
+  // A few blocks behind, because the node that answers next may not have seen the newest ones yet.
+  const last = (await reader.getBlockNumber({ cacheTime: 0 })) - 5n;
   let span = last - nextBlock + 1n;
   let asked = 0;
   while (nextBlock <= last) {
@@ -301,22 +305,64 @@ async function readNew() {
       continue;
     }
     for (const log of logs) {
-      const args = log.args as { who?: string; amount?: bigint; burned?: bigint; pot?: bigint };
+      const args = log.args as {
+        who?: string;
+        amount?: bigint;
+        burned?: bigint;
+        pot?: bigint;
+        toPot?: bigint;
+      };
       seen.push({
         name: log.eventName,
         who: args.who,
-        amount: args.amount ?? args.burned ?? args.pot ?? 0n,
+        amount: args.amount ?? args.burned ?? args.pot ?? args.toPot ?? 0n,
         tx: log.transactionHash,
+        block: log.blockNumber,
+        index: log.logIndex,
       });
     }
     nextBlock = to + 1n;
   }
 }
 
-export async function readSneezes(me?: Address): Promise<Sneeze[]> {
+/** One line in the list of what just happened. */
+export type Moment = Pick<Log, "name" | "who" | "tx"> & {
+  id: string;
+  amount: number;
+  /** Seconds since 1970, when the block could be read. */
+  at?: number;
+};
+export type History = { sneezes: Sneeze[]; flow: Flow; latest: Moment[] };
+
+const times = new Map<bigint, number>();
+const SHOWN = 24;
+
+/** Everything that has happened in the contract: the sneezes, the sums, and the newest moves with their time. */
+export async function readHistory(me?: Address): Promise<History> {
   reading ??= readNew().finally(() => {
     reading = null;
   });
   await reading;
-  return sneezesFrom(seen, me);
+  const newest = seen.slice(-SHOWN).reverse();
+  const unknown = [...new Set(newest.map(({ block }) => block!))].filter((n) => !times.has(n));
+  await Promise.all(
+    unknown.map((blockNumber) =>
+      reader.getBlock({ blockNumber }).then(
+        ({ timestamp }) => times.set(blockNumber, Number(timestamp)),
+        () => {},
+      ),
+    ),
+  );
+  return {
+    sneezes: sneezesFrom(seen, me),
+    flow: flowFrom(seen),
+    latest: newest.map(({ name, who, tx, amount, block, index }) => ({
+      id: `${tx}-${index}`,
+      name,
+      who,
+      tx,
+      amount: Number(formatEther(amount)),
+      at: times.get(block!),
+    })),
+  };
 }

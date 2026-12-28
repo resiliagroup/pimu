@@ -56,11 +56,43 @@ export function smooth(points: readonly (readonly [number, number])[]) {
 }
 
 export type Log = {
-  name: "Tucked" | "Untucked" | "Held" | "Tickled" | "Achoo";
+  name: "Tucked" | "Untucked" | "Held" | "Tickled" | "Achoo" | "Itch" | "Swallowed" | "Collected";
   who?: string;
   amount: bigint;
   tx: string;
+  /** Its place on the chain, for the list of what just happened. */
+  block?: bigint;
+  index?: number;
 };
+
+export type Flow = {
+  /** Wallets with PIMU in the cheeks now. */
+  wallets: number;
+  /** PIMU burned by holding and tickling. */
+  burned: number;
+  /** ETH that has reached the cheeks. */
+  dropped: number;
+  collected: number;
+};
+
+/** Adds up what moved, from the contract's own events. */
+export function flowFrom(logs: Log[]): Flow {
+  const inside = new Map<string, bigint>();
+  const sum = { Held: 0n, Tickled: 0n, Swallowed: 0n, Collected: 0n };
+  for (const { name, who, amount } of logs) {
+    if (name in sum) sum[name as keyof typeof sum] += amount;
+    else if (who && (name === "Tucked" || name === "Untucked")) {
+      const key = who.toLowerCase();
+      inside.set(key, (inside.get(key) ?? 0n) + (name === "Tucked" ? amount : -amount));
+    }
+  }
+  return {
+    wallets: [...inside.values()].filter((amount) => amount > 0n).length,
+    burned: Number(sum.Held + sum.Tickled) / 1e18,
+    dropped: Number(sum.Swallowed) / 1e18,
+    collected: Number(sum.Collected) / 1e18,
+  };
+}
 
 /** Rebuilds every sneeze from the contract's own events, in chain order. */
 export function sneezesFrom(logs: Log[], me?: string): Sneeze[] {
@@ -81,7 +113,11 @@ export function sneezesFrom(logs: Log[], me?: string): Sneeze[] {
         tx: log.tx,
       });
       held = tickled = 0;
-    } else if (me && log.who?.toLowerCase() === me.toLowerCase()) {
+    } else if (
+      (log.name === "Tucked" || log.name === "Untucked") &&
+      me &&
+      log.who?.toLowerCase() === me.toLowerCase()
+    ) {
       tucked += log.name === "Tucked" ? log.amount : -log.amount;
     }
   }

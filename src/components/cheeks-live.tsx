@@ -4,14 +4,15 @@ import {
   act,
   plainError,
   readCheeks,
-  readSneezes,
+  readHistory,
   type Action,
+  type History,
   type LiveView,
 } from "@/lib/cheeks-chain";
 import { useWallet } from "@/components/wallet";
+import { Feed } from "@/components/feed";
 import { SneezeLog } from "@/components/sneezes";
 import { CHEEKS_ADDRESS } from "@/lib/cheeks";
-import type { Sneeze } from "@/lib/sneeze";
 
 const EVERY = 4000;
 
@@ -24,7 +25,8 @@ export default function CheeksLive() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [lost, setLost] = useState(false);
-  const [sneezes, setSneezes] = useState<Sneeze[] | "failed">();
+  const [history, setHistory] = useState<History>();
+  const [unread, setUnread] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -49,18 +51,21 @@ export default function CheeksLive() {
     };
   }, [refresh]);
 
-  const breath = view?.breath;
   useEffect(() => {
-    if (breath === undefined) return;
+    if (!readAt) return;
     let current = true;
-    readSneezes(me).then(
-      (all) => current && setSneezes(all),
-      () => current && setSneezes("failed"),
+    readHistory(me).then(
+      (all) => {
+        if (!current) return;
+        setHistory(all);
+        setUnread(false);
+      },
+      () => current && setUnread(true),
     );
     return () => {
       current = false;
     };
-  }, [breath, me]);
+  }, [readAt, me]);
 
   const run = async (work: () => Promise<unknown>, after: string) => {
     if (busy) return;
@@ -105,9 +110,19 @@ export default function CheeksLive() {
         </div>
         <div>
           <dt>ETH sneezed out so far</dt>
-          <dd>
-            {Array.isArray(sneezes) ? eth(sneezes.reduce((sum, { pot }) => sum + pot, 0)) : "…"}
-          </dd>
+          <dd>{history ? eth(history.sneezes.reduce((sum, { pot }) => sum + pot, 0)) : "…"}</dd>
+        </div>
+        <div>
+          <dt>Wallets tucked in</dt>
+          <dd>{history ? history.flow.wallets.toLocaleString("en-US") : "…"}</dd>
+        </div>
+        <div>
+          <dt>Burned in the game</dt>
+          <dd>{history ? pimu(history.flow.burned) : "…"}</dd>
+        </div>
+        <div>
+          <dt>Fees dropped into the cheeks</dt>
+          <dd>{history ? eth(history.flow.dropped) : "…"}</dd>
         </div>
       </dl>
       <Stage
@@ -191,16 +206,17 @@ export default function CheeksLive() {
           .
         </p>
       </Stage>
-      {sneezes === "failed" ? (
+      {history ? <Feed latest={history.latest} me={me} /> : null}
+      {unread && !history ? (
         <p>
-          The list of sneezes could not be read.{" "}
+          The list of moves could not be read. Trying again.{" "}
           <a href={`https://robinhoodchain.blockscout.com/address/${CHEEKS_ADDRESS}?tab=logs`}>
             See them on the chain
           </a>
           .
         </p>
-      ) : sneezes ? (
-        <SneezeLog sneezes={sneezes} />
+      ) : history ? (
+        <SneezeLog sneezes={history.sneezes} />
       ) : null}
     </>
   );
