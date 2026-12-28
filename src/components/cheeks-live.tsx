@@ -10,6 +10,8 @@ import {
   type Action,
   type LiveView,
 } from "@/lib/cheeks-chain";
+import { allowedAccount, remember, remembered, type Wallet } from "@/lib/wallets";
+import { ConnectWallet } from "@/components/connect-wallet";
 import { SneezeLog } from "@/components/sneezes";
 import { CHEEKS_ADDRESS } from "@/lib/cheeks";
 import type { Sneeze } from "@/lib/sneeze";
@@ -18,6 +20,7 @@ const EVERY = 4000;
 
 export default function CheeksLive() {
   const [me, setMe] = useState<Address>();
+  const [wallet, setWallet] = useState<Wallet>();
   const [view, setView] = useState<LiveView>();
   const [readAt, setReadAt] = useState(0);
   const [, setBeat] = useState(0);
@@ -63,10 +66,34 @@ export default function CheeksLive() {
     };
   }, [breath, me]);
 
+  const leave = useCallback(() => {
+    remember(null);
+    setMe(undefined);
+    setWallet(undefined);
+  }, []);
+
   useEffect(() => {
-    const changed = (accounts: Address[]) => setMe((now) => (now ? accounts[0] : now));
-    window.ethereum?.on("accountsChanged", changed);
-    return () => window.ethereum?.removeListener("accountsChanged", changed);
+    if (!wallet) return;
+    const changed = (accounts: Address[]) => (accounts[0] ? setMe(accounts[0]) : leave());
+    wallet.provider.on("accountsChanged", changed);
+    return () => wallet.provider.removeListener("accountsChanged", changed);
+  }, [wallet, leave]);
+
+  const pick = (chosen: Wallet) =>
+    void run(async () => {
+      const account = await connect(chosen.provider);
+      setMe(account);
+      setWallet(chosen);
+      remember(chosen.id);
+    }, "Connected.");
+
+  // A wallet used here before comes back by itself, without a prompt.
+  const back = useCallback(async (wallets: Wallet[]) => {
+    const last = wallets.find(({ id }) => id === remembered());
+    const account = last && (await allowedAccount(last).catch(() => undefined));
+    if (!account) return;
+    setMe(account);
+    setWallet(last);
   }, []);
 
   const run = async (work: () => Promise<unknown>, after: string) => {
@@ -83,7 +110,8 @@ export default function CheeksLive() {
       setBusy(false);
     }
   };
-  const send = (action: Action, after: string) => run(() => act(me!, action), after);
+  const send = (action: Action, after: string) =>
+    run(() => act(wallet!.provider, me!, action), after);
 
   if (!view)
     return (
@@ -123,6 +151,12 @@ export default function CheeksLive() {
       >
         {me ? (
           <div className="wallet">
+            <p>
+              {wallet?.name}, {me.slice(0, 6)}…{me.slice(-4)}.{" "}
+              <button type="button" className="plain" onClick={leave}>
+                Use another wallet
+              </button>
+            </p>
             {view.due ? (
               <button
                 type="button"
@@ -185,13 +219,7 @@ export default function CheeksLive() {
             </div>
           </div>
         ) : (
-          <button
-            type="button"
-            className="btn white"
-            onClick={() => void run(async () => setMe(await connect()), "Connected.")}
-          >
-            Connect a wallet
-          </button>
+          <ConnectWallet busy={busy} onPick={pick} onFound={back} />
         )}
         <p role="status">{note}</p>
         <p>

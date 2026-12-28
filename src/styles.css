@@ -513,6 +513,18 @@
     padding: 0 1.25rem;
     font-size: 1.1875rem;
   }
+  .wallet a.btn {
+    text-decoration: none;
+  }
+  .wallet .btn img {
+    margin-right: 0.625rem;
+    border-radius: 0.5rem;
+  }
+  .plain {
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
   .won {
     display: flex;
     align-items: center;

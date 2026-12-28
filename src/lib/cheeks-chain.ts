@@ -13,12 +13,6 @@ import {
 import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, RULES, type CheeksView } from "@/lib/cheeks";
 import { sneezesFrom, type Log, type Sneeze } from "@/lib/sneeze";
 
-declare global {
-  interface Window {
-    ethereum?: EIP1193Provider;
-  }
-}
-
 const chain = defineChain({
   id: 4663,
   name: "Robinhood Chain",
@@ -179,16 +173,30 @@ export async function readCheeks(me?: Address): Promise<LiveView> {
   };
 }
 
-export async function connect(): Promise<Address> {
-  if (!window.ethereum) throw new Error("No wallet found in this browser.");
-  const wallet = createWalletClient({ chain, transport: custom(window.ethereum) });
-  const [me] = await wallet.requestAddresses();
+/** Puts the wallet on Robinhood Chain, and adds the chain first if the wallet does not know it. */
+async function onChain(provider: EIP1193Provider) {
+  const wallet = createWalletClient({ chain, transport: custom(provider) });
+  if ((await wallet.getChainId()) === chain.id) return;
   try {
     await wallet.switchChain({ id: chain.id });
-  } catch {
+  } catch (error) {
+    if (refused(error)) throw error;
     await wallet.addChain({ chain });
-    await wallet.switchChain({ id: chain.id });
+    if ((await wallet.getChainId()) !== chain.id) await wallet.switchChain({ id: chain.id });
   }
+}
+
+/** Whether the person said no in the wallet (code 4001), here or in an error underneath. */
+function refused(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { code, cause } = error as { code?: number; cause?: unknown };
+  return code === 4001 || refused(cause);
+}
+
+export async function connect(provider: EIP1193Provider): Promise<Address> {
+  const wallet = createWalletClient({ chain, transport: custom(provider) });
+  const [me] = await wallet.requestAddresses();
+  await onChain(provider);
   return me;
 }
 
@@ -196,8 +204,9 @@ export type Action =
   { do: "hold" | "tickle" | "collect" | "poke" } | { do: "tuck" | "untuck"; amount: string };
 
 /** Sends one action and waits until it is on the chain. Asks for the exact allowance first when one is needed. */
-export async function act(me: Address, action: Action) {
-  const wallet = createWalletClient({ account: me, chain, transport: custom(window.ethereum!) });
+export async function act(provider: EIP1193Provider, me: Address, action: Action) {
+  await onChain(provider);
+  const wallet = createWalletClient({ account: me, chain, transport: custom(provider) });
   const done = async (hash: `0x${string}`) => {
     const receipt = await reader.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error("The chain refused that. Nothing changed.");
@@ -251,7 +260,9 @@ const PLAIN: [string, string][] = [
 ];
 
 export function plainError(error: unknown) {
+  if (refused(error)) return "You cancelled it in your wallet.";
   const text = error instanceof Error ? error.message : String(error);
+  if (text.includes("already pending")) return "Your wallet is already asking. Open it and answer.";
   return PLAIN.find(([key]) => text.includes(key))?.[1] ?? text.split("\n")[0];
 }
 
