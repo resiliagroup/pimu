@@ -136,6 +136,21 @@ contract CheeksTest is Base {
         vm.expectRevert(PimuCheeks.AlreadyBound.selector); x.bind(address(t));
         vm.expectRevert(PimuCheeks.TooMuch.selector); new PimuCheeks(address(escrow), address(factory), mkt, 4001);
     }
+    function test_feesPaidInByHand() public {
+        PimuCheeks x = new PimuCheeks(address(escrow), address(factory), mkt, 3000);
+        Token t = new Token();
+        factory.set(address(t), a, address(0)); vm.expectRevert(PimuCheeks.WrongLaunch.selector); x.bind(address(t)); // a stranger's wallet
+        factory.set(address(t), address(this), address(0)); x.bind(address(t)); // the deployer's wallet
+        t.transfer(a, 10 * M); vm.startPrank(a); t.approve(address(x), type(uint256).max); x.tuck(10 * M); vm.stopPrank();
+        skip(1 hours);
+        (bool ok,) = address(x).call{value: 0.1 ether}(""); assertTrue(ok);
+        x.poke(); assertEq(x.pot(), 0.07 ether); assertEq(x.marketingOwed(), 0.03 ether); assertGt(x.itchEnd(), 0);
+        skip(10 minutes); x.poke(); assertEq(x.pot(), 0);
+        uint256 before = a.balance; vm.prank(a); x.collect(a); assertApproxEqAbs(a.balance - before, 0.07 ether, 2);
+        uint256 m = mkt.balance; x.payMarketing(); assertEq(mkt.balance - m, 0.03 ether);
+        // later the same launch may pay the contract itself
+        vm.deal(address(this), 1 ether); escrow.credit{value: 0.1 ether}(address(x)); x.poke(); assertEq(x.pot(), 0.07 ether);
+    }
     function test_cannotTakeMoreThanTucked() public {
         tuck(a, M); vm.prank(a); vm.expectRevert(PimuCheeks.TooMuch.selector); c.untuck(M + 1); vm.prank(b); vm.expectRevert(PimuCheeks.TooMuch.selector); c.untuck(1);
     }

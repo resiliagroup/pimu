@@ -76,6 +76,10 @@ function Costs() {
         <b>No trades, no ETH.</b> The only money in the cheeks comes from trading fees.
       </li>
       <li>
+        <b>We fill the cheeks by hand.</b> Pons pays the fees to our wallet, and we send all of them
+        on. You are trusting us to do that. Every transfer shows on the explorer.
+      </li>
+      <li>
         <b>Not audited.</b> We tested the contract ourselves. No outside expert has checked it.
       </li>
     </ul>
@@ -391,8 +395,12 @@ function Rules() {
           Each trade pays 3% in total. The launchpad, Pons, keeps 0.3%. The other 2.7% goes to Pimu.
         </li>
         <li>
-          Of what reaches Pimu, 70% goes into the cheeks and 30% to our marketing wallet. That split
-          can never change.
+          Pons pays that 2.7% to our wallet, on its own schedule. We claim it and send all of it to
+          the contract by hand, so the cheeks fill in jumps, not with every trade.
+        </li>
+        <li>
+          Of what reaches the contract, 70% goes into the cheeks and 30% to our marketing wallet.
+          That split can never change.
         </li>
         <li>
           Tucked PIMU comes out whenever you want, with no fee. You lose only the time it had

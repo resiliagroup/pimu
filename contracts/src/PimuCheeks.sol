@@ -43,7 +43,7 @@ interface IPonsLaunchFactory {
 ///         That can be worth less than what they burned. After a sneeze all time starts again from zero.
 ///
 ///         Nobody can pause this, change a rule, or take the pot or anyone's tokens. A fixed part of the
-///         fees goes to marketing. Payouts come only from trading fees: no trading, no sneeze.
+///         fees goes to marketing. Payouts come only from ETH that reaches this contract: no fees, no sneeze.
 contract PimuCheeks {
     // ------------------------------------------------------------------ rules, fixed forever
 
@@ -72,7 +72,7 @@ contract PimuCheeks {
     IPonsFeeEscrow public immutable escrow;
     IPonsLaunchFactory public immutable factory;
     uint256 public immutable marketingBps;
-    address private immutable deployer;
+    address public immutable deployer; // can join the token, once; may also be the wallet Pons pays
 
     // ------------------------------------------------------------------ state
 
@@ -164,17 +164,19 @@ contract PimuCheeks {
         deployer = msg.sender;
     }
 
-    /// Fees arrive from the escrow. ETH from anyone else is treated like a fee.
+    /// Fees arrive from the escrow, or by hand from the deployer. ETH from anyone is treated like a fee.
     receive() external payable {}
 
-    /// Joins the contract to its token. Once only, and only to a Pons launch that already pays its fees here.
+    /// Joins the contract to its token. Once only, and only to a Pons launch that pays its fees either here or
+    /// to the deployer, who then has to claim them from Pons and send them here by hand. Pons lets that wallet
+    /// point the fees straight at this contract later; nothing here has to change for that.
     function bind(address token_) external {
         if (msg.sender != deployer) revert NotYours();
         if (address(token) != address(0)) revert AlreadyBound();
         IPonsLaunchFactory.LaunchedToken memory launch = factory.getLaunchedToken(token_);
         if (
-            !launch.exists || launch.token != token_ || launch.creatorFeeRecipient != address(this)
-                || launch.pairToken != address(0)
+            !launch.exists || launch.token != token_ || launch.pairToken != address(0)
+                || (launch.creatorFeeRecipient != address(this) && launch.creatorFeeRecipient != deployer)
         ) revert WrongLaunch();
         token = IERC20(token_);
         lastSneeze = block.timestamp;
