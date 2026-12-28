@@ -10,7 +10,7 @@ import type { Sneeze } from "./sneeze.ts";
  * pays the token's creator fees to CHEEKS.deployer() or to CHEEKS itself.
  */
 const CHEEKS = "0x7e6B28650441586eFFBc96BE21Fc49F74f383a31";
-const TOKEN = "";
+const TOKEN = "0x27f0ff8A8907300BB148027b877E6ac2d922cDBb";
 const CHEEKS_BLOCK = "148231299";
 
 /** The deployed PimuCheeks contract. */
