@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
-import { Cheeks } from "@/components/cheeks";
+import { CaBox, Cheeks } from "@/components/cheeks";
 import { WalletButton, WalletProvider } from "@/components/wallet";
 import { EXPLORER, LIVE, TOKEN_ADDRESS } from "@/lib/cheeks";
 import { Pebble, Pimu, useEased, useLook, type Mood } from "@/components/pimu";
@@ -121,6 +121,7 @@ function Hero() {
               ))}
             </div>
           </div>
+          <CaBox />
         </div>
         <button
           ref={ref}

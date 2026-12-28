@@ -179,6 +179,35 @@ export function CheeksApp() {
   );
 }
 
+/** At the top of the front page. Waits for the address, then shows it and copies it with one press. */
+export function CaBox() {
+  const [copied, setCopied] = useState(false);
+  if (!LIVE)
+    return (
+      <p className="ca">
+        <b>CA</b>
+        <span>Coming soon. It will be here first.</span>
+      </p>
+    );
+  return (
+    <button
+      type="button"
+      className="ca"
+      aria-label={`Copy the PIMU contract address ${TOKEN_ADDRESS}`}
+      onClick={() =>
+        navigator.clipboard.writeText(TOKEN_ADDRESS).then(
+          () => setCopied(true),
+          () => setCopied(false),
+        )
+      }
+    >
+      <b>CA</b>
+      <code>{TOKEN_ADDRESS}</code>
+      <small role="status">{copied ? "Copied" : "Copy"}</small>
+    </button>
+  );
+}
+
 /** The one real address, easy to copy. */
 function Contract() {
   const [copied, setCopied] = useState(false);
