@@ -30,7 +30,7 @@ No owner, no pause, no upgrade, no way to withdraw the pot or anyone's tokens. T
 1. `MARKETING=0x… MARKETING_BPS=3000 forge script script/Deploy.s.sol --rpc-url … --account … --broadcast`, then verify the source.
 2. Launch on Pons v3: paired with ETH, creator fee wallet = the deploying wallet (or this contract), creator tax 2%, buyback off, holder fee sharing off, opening buy at most 2% of supply.
 3. `bind(token)` from the deploying wallet. It refuses any launch that pays its fees to anyone else.
-4. After each Pons claim, send the whole amount to this contract as plain ETH, then call `poke()`. The contract makes the split.
+4. After each Pons claim, send the whole amount to this contract as plain ETH, then call `poke()`. The contract makes the split. `src/lib/bot.server.ts` does both on a schedule once its wallet is the fee wallet.
 
 ## Tests
 

@@ -328,7 +328,7 @@
   }
   .costs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem 2rem;
     margin-top: 2rem;
     padding-block: 1.25rem;
@@ -396,12 +396,16 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
+  .practice {
+    margin-top: 5rem;
+  }
   .words {
     margin-top: 3.5rem;
     padding-top: 1.5rem;
     border-top: 6px solid var(--color-cream);
   }
-  .words h2 {
+  .words h3,
+  .practice h3 {
     font-size: clamp(1.75rem, 3.4vw, 2.5rem);
     line-height: 1.1;
   }

@@ -76,11 +76,12 @@ function Costs() {
         <b>No trades, no ETH.</b> The only money in the cheeks comes from trading fees.
       </li>
       <li>
-        <b>We fill the cheeks by hand.</b> Pons pays the fees to our wallet, and we send all of them
-        on. You are trusting us to do that. Every transfer shows on the explorer.
+        <b>The fees pass through us.</b> Pons pays them to our wallet, and we send all of them on to
+        the cheeks. You are trusting us to do that. Every transfer shows on the explorer.
       </li>
       <li>
-        <b>Not audited.</b> We tested the contract ourselves. No outside expert has checked it.
+        <b>Tested by us, not by outsiders.</b> Every rule has its own test, and random crowds made
+        30,000 moves against it. No outside audit has been done.
       </li>
     </ul>
   );
@@ -97,7 +98,7 @@ function LiveCheeks() {
   );
 }
 
-/** On the front page: what it is, live as soon as PIMU is out, and the way into the app. */
+/** On the front page: everything. Live as soon as PIMU is out. */
 export function Cheeks() {
   return (
     <section id="cheeks" className="cheeks">
@@ -111,17 +112,10 @@ export function Cheeks() {
         </div>
         {LIVE ? <LiveCheeks /> : null}
         <Steps />
-        <div className="open">
-          <a className="btn" href="/app">
-            {LIVE ? "Open the app" : "Try it for free"}
-          </a>
-          <p>
-            {LIVE
-              ? "The same cheeks on a page of their own, with every word and rule explained."
-              : "A practice round with made-up money. No wallet needed."}
-          </p>
-        </div>
+        <Practise />
+        <Words />
         <Costs />
+        <Rules />
       </div>
     </section>
   );
@@ -138,7 +132,32 @@ const WORDS = [
   ["Players", "The people who burned PIMU. They share a tenth of the sneeze."],
 ];
 
-/** The page at /app: the cheeks live, or a practice round until PIMU is out. */
+function Words() {
+  return (
+    <section className="words">
+      <h3>Pimu words, plain words</h3>
+      <dl>
+        {WORDS.map(([word, plain]) => (
+          <div key={word}>
+            <dt>{word}</dt>
+            <dd>{plain}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Practise() {
+  return (
+    <section id="practice" className="practice">
+      <h3>Practice round</h3>
+      <PracticeRound />
+    </section>
+  );
+}
+
+/** The page at /app: the same cheeks without the rest of the front page. */
 export function CheeksApp() {
   return (
     <main className="cheeks app">
@@ -150,18 +169,9 @@ export function CheeksApp() {
             yours to collect.
           </p>
         </div>
-        {LIVE ? <LiveCheeks /> : <PracticeRound />}
-        <section className="words">
-          <h2>Pimu words, plain words</h2>
-          <dl>
-            {WORDS.map(([word, plain]) => (
-              <div key={word}>
-                <dt>{word}</dt>
-                <dd>{plain}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        {LIVE ? <LiveCheeks /> : null}
+        <Practise />
+        <Words />
         <Costs />
         <Rules />
       </div>
@@ -346,8 +356,8 @@ function PracticeRound() {
   return (
     <>
       <p className="badge">
-        PIMU is not out yet. This is practice: the crowd and the money are made up, and ten minutes
-        pass in one.
+        {LIVE ? "" : "PIMU is not out yet. "}This is practice: the crowd and the money are made up,
+        and ten minutes pass in one.
       </p>
       <Stage
         view={view ?? idle}
@@ -385,7 +395,7 @@ function PracticeRound() {
           </div>
         )}
       </Stage>
-      <SneezeLog sneezes={kept} practice />
+      {LIVE ? null : <SneezeLog sneezes={kept} practice />}
     </>
   );
 }
@@ -399,8 +409,8 @@ function Rules() {
           Each trade pays 3% in total. The launchpad, Pons, keeps 0.3%. The other 2.7% goes to Pimu.
         </li>
         <li>
-          Pons pays that 2.7% to our wallet, on its own schedule. We claim it and send all of it to
-          the contract by hand, so the cheeks fill in jumps, not with every trade.
+          Pons pays that 2.7% to our wallet, on its own schedule. We send all of it on to the
+          contract, so the cheeks fill in jumps, not with every trade.
         </li>
         <li>
           Of what reaches the contract, 70% goes into the cheeks and 30% to our marketing wallet.

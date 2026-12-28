@@ -58,12 +58,12 @@ function Home() {
             <span>Pimu</span>
           </a>
           <nav aria-label="Sections">
-            <a href="/app">App</a>
-            <a href="#cheeks">How it works</a>
+            <a href="#cheeks">Cheeks</a>
+            <a href="#practice">Practice</a>
             <a href="#feed">Feed</a>
             <a href="#stickers">Stickers</a>
           </nav>
-          {LIVE ? <WalletButton /> : null}
+          <WalletButton />
         </div>
       </header>
       <main>
@@ -102,8 +102,8 @@ function Hero() {
             you know.
           </p>
           <div className="start">
-            <a className="btn" href={LIVE ? "#cheeks" : "#feed"}>
-              {LIVE ? "See the cheeks" : "Feed Pimu"}
+            <a className="btn" href={LIVE ? "#cheeks" : "#practice"}>
+              {LIVE ? "See the cheeks" : "Play a round"}
             </a>
             <div className="social">
               {SOCIALS.map(({ name, href, path }) => (
@@ -496,8 +496,8 @@ function Token() {
           ) : (
             <p>
               It launches on Pons, on Robinhood Chain. The address will be on this page first, so if
-              it is not here, it is not ours. The round in the app is practice with made-up money.
-              Pimu is a character, not a promise of profit.
+              it is not here, it is not ours. The round above is practice with made-up money. Pimu
+              is a character, not a promise of profit.
             </p>
           )}
         </div>

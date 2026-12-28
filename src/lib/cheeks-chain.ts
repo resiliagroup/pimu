@@ -13,7 +13,7 @@ import {
 import { CHEEKS_ADDRESS, FROM_BLOCK, RPC_URL, RULES, type CheeksView } from "@/lib/cheeks";
 import { sneezesFrom, type Log, type Sneeze } from "@/lib/sneeze";
 
-const chain = defineChain({
+export const chain = defineChain({
   id: 4663,
   name: "Robinhood Chain",
   nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },

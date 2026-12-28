@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as PacksRouteImport } from './routes/packs'
+import { Route as ApiBotRouteImport } from './routes/api/bot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const PacksRoute = PacksRouteImport.update({
   path: '/packs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBotRoute = ApiBotRouteImport.update({
+  id: '/api/bot',
+  path: '/api/bot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/app': typeof AppRoute
   '/packs': typeof PacksRoute
+  '/api/bot': typeof ApiBotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/app': typeof AppRoute
   '/packs': typeof PacksRoute
+  '/api/bot': typeof ApiBotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/app': typeof AppRoute
   '/packs': typeof PacksRoute
+  '/api/bot': typeof ApiBotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/app' | '/packs'
+  fullPaths: '/' | '/$' | '/app' | '/packs' | '/api/bot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/app' | '/packs'
-  id: '__root__' | '/' | '/$' | '/app' | '/packs'
+  to: '/' | '/$' | '/app' | '/packs' | '/api/bot'
+  id: '__root__' | '/' | '/$' | '/app' | '/packs' | '/api/bot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   AppRoute: typeof AppRoute
   PacksRoute: typeof PacksRoute
+  ApiBotRoute: typeof ApiBotRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PacksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bot': {
+      id: '/api/bot'
+      path: '/api/bot'
+      fullPath: '/api/bot'
+      preLoaderRoute: typeof ApiBotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   AppRoute: AppRoute,
   PacksRoute: PacksRoute,
+  ApiBotRoute: ApiBotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
