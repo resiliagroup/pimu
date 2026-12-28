@@ -9,9 +9,9 @@ import type { Sneeze } from "./sneeze.ts";
  * Launch day: fill in TOKEN and push. Check on the chain first that CHEEKS.token() is TOKEN and that Pons
  * pays the token's creator fees to CHEEKS.deployer() or to CHEEKS itself.
  */
-const CHEEKS = "0x7e6B28650441586eFFBc96BE21Fc49F74f383a31";
-const TOKEN = "";
-const CHEEKS_BLOCK = "148231299";
+const CHEEKS = "0xa046AAA0a97ED289f00450959445d8241Dd2592A";
+const TOKEN = "0x08aD68d65e04Ce3D791750C9Dc55663d7898d5eE";
+const CHEEKS_BLOCK = "147897889";
 
 /** The deployed PimuCheeks contract. */
 export const CHEEKS_ADDRESS: string = import.meta.env?.VITE_CHEEKS_ADDRESS ?? CHEEKS;

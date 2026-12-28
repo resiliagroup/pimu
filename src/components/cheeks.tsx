@@ -110,6 +110,7 @@ export function Cheeks() {
             You tuck in, wait, and collect. That is all.
           </p>
         </div>
+        <p className="badge">REHEARSAL. This is TESTX, a worthless test token. It is not PIMU.</p>
         {LIVE ? <LiveCheeks /> : null}
         <Steps />
         <Practise />
@@ -169,6 +170,7 @@ export function CheeksApp() {
             yours to collect.
           </p>
         </div>
+        <p className="badge">REHEARSAL. This is TESTX, a worthless test token. It is not PIMU.</p>
         {LIVE ? <LiveCheeks /> : null}
         <Practise />
         <Words />
